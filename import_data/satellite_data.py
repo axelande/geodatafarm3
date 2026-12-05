@@ -75,7 +75,7 @@ class SatelliteData:
         self.dlg.PBListCopernicus.clicked.connect(
             lambda: webbrowser.open(CDSE_DASHBOARD_URL))
         self.dlg.PBListGeoDataFarm.clicked.connect(
-            lambda: webbrowser.open('http://www.geodatafarm.com/satellite/'))
+            lambda: webbrowser.open('https://www.geodatafarm.com/satellite/'))
         self.dlg.PBSaveCdseCreds.clicked.connect(self.save_credentials)
         self.dlg.PBSearchImages.clicked.connect(self.search_images)
         self.dlg.PBFetchImage.clicked.connect(self.fetch_and_process)

@@ -536,8 +536,9 @@ class Analyze:
         other_parameters: dict
         main_investigate_col: dict
         """
+        checked_state = _check_state('Checked')
         for col in self.layout_dict.keys():
-            text_v = ""
+            text_v = []
             for tbl_nr in range(len(self.layout_dict[col]['tbl'])):
                 if self.layout_dict[col]['type'] == 'checked':
                     table = self.layout_dict[col]['tbl'][tbl_nr]
@@ -547,20 +548,17 @@ class Analyze:
                     for item in self.layout_dict[col]['checked_items']:
                         if ha in other_parameters.keys():
                             if s_t in other_parameters[ha].keys():
-                                if item.checkState() == 2 and col in other_parameters[ha][s_t].keys():
-                                    other_parameters[ha][s_t][col]['check_text'] += item.text() + "','"
+                                if (item.checkState() == checked_state and col in other_parameters[ha][s_t].keys()
+                                        and item.text() not in other_parameters[ha][s_t][col]['check_values']):
+                                    other_parameters[ha][s_t][col]['check_values'].append(item.text())
                         if ha in main_investigate_col.keys():
                             if s_t in main_investigate_col[ha].keys():
-                                if item.checkState() == 2 and col == main_investigate_col[ha][s_t]['col'] and item.text() not in text_v:
-                                    text_v += f"'{item.text()}',"
-                    if ha in other_parameters.keys():
-                        if s_t in other_parameters[ha].keys():
-                            if col in other_parameters[ha][s_t].keys():
-                                other_parameters[ha][s_t][col]['check_text'] = other_parameters[ha][s_t][col]['check_text'][:-2]
+                                if item.checkState() == checked_state and col == main_investigate_col[ha][s_t]['col'] and item.text() not in text_v:
+                                    text_v.append(item.text())
                 else:
                     break
             if len(text_v) > 0:
-                main_investigate_col['values'] = text_v[:-1]
+                main_investigate_col['values'] = text_v
         return other_parameters, main_investigate_col
 
     def update_top_panel(self, nbr, col):
@@ -590,7 +588,7 @@ class Analyze:
         else:
             text = ''
             for item in self.layout_dict[col]['checked_items']:
-                if item.checkState() == 2:
+                if item.checkState() == _check_state('Checked'):
                     text += item.text() + ' '
             text = text[:-1]
             self.top_right_panel[nbr].children()[1].setText(text)
@@ -598,9 +596,20 @@ class Analyze:
     def update_pic(self):
         """Collects the data that the user gave as input and starts the QgsTask
         that runs the SQL query. On finish plot_data is called"""
-        if self.canvas is not None:
-            self.dlg.mplvl.removeWidget(self.canvas)
         limiting_polygon = self.get_search_area()
+        investigating_param, other_parameters, min_counts = self.build_query_params()
+        # Block new runs until this one has been plotted, otherwise several
+        # tasks finish one after another and each adds its own diagram.
+        self.dlg.pButRun.setEnabled(False)
+        task1 = QgsTask.fromFunction('running script', sql_query,
+                                     investigating_param, other_parameters,
+                                     self.db, min_counts, limiting_polygon,
+                                     on_finished=self.plot_data)
+        self.tsk_mngr.addTask(task1)
+
+    def build_query_params(self):
+        """Reads the user's choices in the layout and returns the parameters
+        sql_query needs: (investigating_param, other_parameters, min_counts)."""
         other_parameters, investigating_param, column_investigated, i_col = self.update_parameters()
         if not investigating_param['checked']:
             minvalue = float(self.layout_dict[i_col]['min'])
@@ -629,18 +638,12 @@ class Analyze:
             investigating_param['values'].sort()
         else:
             investigating_param['hist'] = False
-            investigating_param['values'] = "'"
+            investigating_param['values'] = []
         other_parameters, investigating_param = self.update_checked_field(other_parameters, investigating_param)
         min_counts = self.dlg.minNumber.text()
         self.column_investigated = column_investigated
         self.investigating_param = investigating_param
-        task1 = QgsTask.fromFunction('running script', sql_query,
-                                     investigating_param, other_parameters,
-                                     self.db, min_counts, limiting_polygon,
-                                     on_finished=self.plot_data)
-        self.tsk_mngr.addTask(task1)
-        #a = sql_query('debug', investigating_param, other_parameters, self.db, min_counts, limiting_polygon)
-        #self.plot_data('a', a)
+        return investigating_param, other_parameters, min_counts
 
     def update_parameters(self):
         other_parameters = {}
@@ -656,7 +659,7 @@ class Analyze:
                 schema = self.layout_dict[col]['schema'][tbl_nr]
                 data_type = self.layout_dict[col]['type']
                 if self.layout_dict[col]['None']:
-                    if self.layout_dict[col]['None'].checkState() == 2:
+                    if self.layout_dict[col]['None'].isChecked():
                         find_none = True
                     else:
                         find_none = False
@@ -704,7 +707,7 @@ class Analyze:
                         other_parameters[ha][s_t][col]['max'] = self.layout_dict[col]['max']
                     else:
                         other_parameters[ha][s_t][col]['type'] = 'checked'
-                        other_parameters[ha][s_t][col]['check_text'] = "'"
+                        other_parameters[ha][s_t][col]['check_values'] = []
         return other_parameters,investigating_param,column_investigated,i_col
 
     def get_search_area(self):
@@ -736,6 +739,19 @@ class Analyze:
             self.search_area = ''
         return limiting_polygon
 
+    def _clear_canvas(self):
+        """Removes and deletes every plot canvas currently in the plot area,
+        so repeated updates replace the diagram instead of stacking a new one."""
+        while self.dlg.mplvl.count() > 0:
+            widget = self.dlg.mplvl.takeAt(0).widget()
+            if widget is None:
+                continue
+            if isinstance(widget, FigureCanvas):
+                plt.close(widget.figure)
+            widget.setParent(None)
+            widget.deleteLater()
+        self.canvas = None
+
     def plot_data(self, result, values):
         """Plots the data from the sql query.
 
@@ -749,11 +765,15 @@ class Analyze:
             else:
                 [False, message, tracback]
         """
+        self.dlg.pButRun.setEnabled(True)
+        if values is None:
+            return
         if values[0] is False:
             report_error(self.tr(f'Following error occurred: {values[1]}\n\n Traceback: {values[2]}'), detail=str(values[1]))
             return
         else:
             filtered_data = values[1]
+        self._clear_canvas()
         fig, ax1 = plt.subplots()
         #ax2 = ax1.twinx()
         if self.investigating_param['checked']:
@@ -832,17 +852,13 @@ def sql_query(task, investigating_param, other_parameters, db,
         print(investigating_param)
         print(other_parameters)
         mean_yields = [[], [], []]
-        values = investigating_param['values']
-        if investigating_param['checked']:
-            values = values.split(',')
+        values = list(investigating_param['values'])
         values.sort()
         if task != 'debug':
             task.setProgress(25)
         for value_nbr, value in enumerate(values):
             if investigating_param['hist'] and value_nbr == 0:
                 continue
-            if value == '':
-                value = ' '
             ha_keys = [k for k in investigating_param.keys()
                        if isinstance(investigating_param[k], dict)]
             cte_parts = []
@@ -902,12 +918,16 @@ def sql_query(task, investigating_param, other_parameters, db,
                                     min_v=pgsql.Literal(attr_val['min']),
                                     max_v=pgsql.Literal(attr_val['max']))
                             elif attr_val['type'] == 'checked':
-                                inner = pgsql.SQL(
-                                    "{pre}.{attr} IN ({txt})"
-                                ).format(
-                                    pre=pgsql.Identifier(pre),
-                                    attr=pgsql.Identifier(attr_name),
-                                    txt=pgsql.SQL(attr_val['check_text']))
+                                if attr_val['check_values']:
+                                    inner = pgsql.SQL(
+                                        "{pre}.{attr} IN ({txt})"
+                                    ).format(
+                                        pre=pgsql.Identifier(pre),
+                                        attr=pgsql.Identifier(attr_name),
+                                        txt=pgsql.SQL(', ').join(
+                                            pgsql.Literal(v) for v in attr_val['check_values']))
+                                else:
+                                    inner = pgsql.SQL("FALSE")
                             if inner is None:
                                 continue
                             if attr_val['None']:
@@ -922,35 +942,32 @@ def sql_query(task, investigating_param, other_parameters, db,
                 for in_key in investigating_param[ha].keys():
                     if in_key == 'ha_col':
                         continue
-                    for in_key in investigating_param[ha].keys():
-                        if in_key == 'ha_col':
-                            continue
-                        pre = investigating_param[ha][in_key]['prefix']
-                        col = investigating_param[ha][in_key]['col']
-                        if investigating_param['checked']:
-                            where_conds.append(pgsql.SQL(
-                                "{pre}.{col} LIKE {val}"
-                            ).format(
-                                pre=pgsql.Identifier(pre),
-                                col=pgsql.Identifier(col),
-                                val=pgsql.Literal(value)))
-                        elif investigating_param['hist']:
-                            op = pgsql.SQL("<") if len(values) != value_nbr else pgsql.SQL("<=")
-                            where_conds.append(pgsql.SQL(
-                                "{pre}.{col} >= {v2} AND {pre}.{col} {op} {v}"
-                            ).format(
-                                pre=pgsql.Identifier(pre),
-                                col=pgsql.Identifier(col),
-                                v2=pgsql.Literal(values[value_nbr - 1]),
-                                op=op,
-                                v=pgsql.Literal(value)))
-                        else:
-                            where_conds.append(pgsql.SQL(
-                                "{pre}.{col} = {v}"
-                            ).format(
-                                pre=pgsql.Identifier(pre),
-                                col=pgsql.Identifier(col),
-                                v=pgsql.Literal(value)))
+                    pre = investigating_param[ha][in_key]['prefix']
+                    col = investigating_param[ha][in_key]['col']
+                    if investigating_param['checked']:
+                        where_conds.append(pgsql.SQL(
+                            "{pre}.{col} = {val}"
+                        ).format(
+                            pre=pgsql.Identifier(pre),
+                            col=pgsql.Identifier(col),
+                            val=pgsql.Literal(value)))
+                    elif investigating_param['hist']:
+                        op = pgsql.SQL("<") if value_nbr != len(values) - 1 else pgsql.SQL("<=")
+                        where_conds.append(pgsql.SQL(
+                            "{pre}.{col} >= {v2} AND {pre}.{col} {op} {v}"
+                        ).format(
+                            pre=pgsql.Identifier(pre),
+                            col=pgsql.Identifier(col),
+                            v2=pgsql.Literal(values[value_nbr - 1]),
+                            op=op,
+                            v=pgsql.Literal(value)))
+                    else:
+                        where_conds.append(pgsql.SQL(
+                            "{pre}.{col} = {v}"
+                        ).format(
+                            pre=pgsql.Identifier(pre),
+                            col=pgsql.Identifier(col),
+                            v=pgsql.Literal(value)))
 
                 if where_conds:
                     parts.append(pgsql.SQL(" WHERE "))

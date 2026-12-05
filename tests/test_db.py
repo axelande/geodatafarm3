@@ -155,6 +155,28 @@ def test_execute_and_return_exception(mock_QMessageBox, db):
     # Assert
     assert isinstance(result[2], UndefinedTable)
 
+def test_get_indexes_handles_non_ascii_index_names(db):
+    # A table merged/renamed from one named with å/ä/ö keeps its old index
+    # names - get_indexes crashed with UnicodeEncodeError on those, which
+    # broke "Run analysis" for the field.
+    db.dbuser = 'pytest_user'
+    db.dbpass = hashlib.sha256('pytest_pass'.encode()).hexdigest()
+    db.dbname = 'pytest_farm'
+    db.test_mode = True
+    db.set_conn(set_farm_name=False)
+    db.execute_sql("DROP TABLE IF EXISTS weather.zz_index_name_test")
+    db.execute_sql("CREATE TABLE weather.zz_index_name_test (yield double precision)")
+    db.execute_sql('CREATE INDEX "yield_värnhem_öster_idx" ON weather.zz_index_name_test (yield)')
+
+    try:
+        indexes = db.get_indexes('zz_index_name_test', 'weather')
+    finally:
+        db.execute_sql("DROP TABLE IF EXISTS weather.zz_index_name_test")
+
+    assert [i['index_name'] for i in indexes.values()] == ['yield_värnhem_öster_idx']
+    assert indexes[0]['tbl_name'] == 'zz_index_name_test'
+
+
 @pytest.fixture
 def table_management(db):
     parent = MagicMock()

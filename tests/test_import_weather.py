@@ -69,6 +69,21 @@ def _patch_task_manager(weather_data):
         yield
 
 
+def _clear_weather(db, field_name, year=2024):
+    """Removes one field's stored days from the shared weather.weather_<year>
+    table (other fields' rows stay)."""
+    if 'weather_{}'.format(year) in db.get_tables_in_db('weather'):
+        db.execute_sql("DELETE FROM weather.weather_{} WHERE field_name = %s".format(year),
+                       params=(field_name,))
+
+
+def _stored_days(db, field_name, year=2024):
+    rows = db.execute_and_return(
+        "SELECT count(*) FROM weather.weather_{} WHERE field_name = %s".format(year),
+        params=(field_name,))
+    return rows[0][0]
+
+
 def _set_range(dlg, date_from, date_to):
     dlg.DEWeatherFrom.setDate(QDate.fromString(date_from, 'yyyy-MM-dd'))
     dlg.DEWeatherTo.setDate(QDate.fromString(date_to, 'yyyy-MM-dd'))
@@ -120,7 +135,7 @@ def test_open_dialog_defaults_to_1_march_through_today(gdf: GeoDataFarm):
 
 
 def test_fetch_weather_stores_precipitation_temperature_and_et0(gdf: GeoDataFarm):
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_weather_2024")
+    _clear_weather(gdf.db, 'test_field')
     dlg = gdf.weather_data.dlg
     dlg.CBWeatherAllFields.setChecked(False)
     gdf.weather_data.update_field_list()
@@ -135,10 +150,10 @@ def test_fetch_weather_stores_precipitation_temperature_and_et0(gdf: GeoDataFarm
         dlg.PBFetchWeather.click()
 
     m.assert_called_once()
-    assert 'test_field_weather_2024' in gdf.db.get_tables_in_db('weather')
+    assert 'weather_2024' in gdf.db.get_tables_in_db('weather')
     rows = gdf.db.execute_and_return(
         "SELECT date_, precipitation_mm, temp_mean_c, et0_mm, source"
-        " FROM weather.test_field_weather_2024 ORDER BY date_")
+        " FROM weather.weather_2024 WHERE field_name = 'test_field' ORDER BY date_")
     assert len(rows) == 3
     assert tuple(rows[0][1:]) == (0.0, 12.5, 3.1, 'open-meteo')
     assert tuple(rows[2][1:4]) == (None, None, None)  # last day has no data yet
@@ -146,8 +161,8 @@ def test_fetch_weather_stores_precipitation_temperature_and_et0(gdf: GeoDataFarm
 
 def test_fetch_weather_asks_before_overwriting_existing_data(gdf: GeoDataFarm):
     # Depends on test_fetch_weather_stores_precipitation_temperature_and_et0
-    # (above, in this same file) having already created the table.
-    assert 'test_field_weather_2024' in gdf.db.get_tables_in_db('weather')
+    # (above, in this same file) having already stored test_field's days.
+    assert _stored_days(gdf.db, 'test_field') == 3
     dlg = gdf.weather_data.dlg
     dlg.CBWeatherAllFields.setChecked(False)
     idx = dlg.CBWeatherField.findText('test_field')
@@ -163,8 +178,8 @@ def test_fetch_weather_asks_before_overwriting_existing_data(gdf: GeoDataFarm):
         dlg.PBFetchWeather.click()
     m.assert_not_called()
     rows = gdf.db.execute_and_return(
-        "SELECT precipitation_mm FROM weather.test_field_weather_2024"
-        " ORDER BY date_ LIMIT 1")
+        "SELECT precipitation_mm FROM weather.weather_2024"
+        " WHERE field_name = 'test_field' ORDER BY date_ LIMIT 1")
     assert rows[0][0] == 0.0  # unchanged - user declined to overwrite
 
     with _patch_task_manager(gdf.weather_data), \
@@ -174,9 +189,11 @@ def test_fetch_weather_asks_before_overwriting_existing_data(gdf: GeoDataFarm):
         dlg.PBFetchWeather.click()
     m.assert_called_once()
     rows = gdf.db.execute_and_return(
-        "SELECT precipitation_mm FROM weather.test_field_weather_2024"
-        " ORDER BY date_ LIMIT 1")
+        "SELECT precipitation_mm FROM weather.weather_2024"
+        " WHERE field_name = 'test_field' ORDER BY date_ LIMIT 1")
     assert rows[0][0] == 99.0  # replaced - user accepted the overwrite
+    # Only the re-fetched day is replaced; the other stored days stay.
+    assert _stored_days(gdf.db, 'test_field') == 3
 
 
 def test_fetch_weather_without_field_warns(gdf: GeoDataFarm):
@@ -196,8 +213,10 @@ def test_fetch_all_fields_stores_data_for_every_field(gdf: GeoDataFarm):
     # behaviour in isolation. Other fields may also exist by this point in
     # the suite, so this only asserts on the two fields it knows about
     # rather than an exact call count.
-    for name in ('test_field_weather_2024', 'test_iso_field_weather_2024'):
-        gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(name))
+    for name in ('test_field', 'test_iso_field'):
+        _clear_weather(gdf.db, name)
+        # Leftovers from suite runs before the one-table-per-year layout.
+        gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}_weather_2024".format(name))
     dlg = gdf.weather_data.dlg
     dlg.CBWeatherAllFields.setChecked(True)
     _set_range(dlg, '2024-05-01', '2024-05-03')
@@ -208,7 +227,10 @@ def test_fetch_all_fields_stores_data_for_every_field(gdf: GeoDataFarm):
         dlg.PBFetchWeather.click()
 
     assert m.call_count >= 1
+    assert _stored_days(gdf.db, 'test_field') == 3
+    assert _stored_days(gdf.db, 'test_iso_field') == 3
+    # One shared table per year, not one per field.
     tables = gdf.db.get_tables_in_db('weather')
-    assert 'test_field_weather_2024' in tables
-    assert 'test_iso_field_weather_2024' in tables
+    assert 'test_field_weather_2024' not in tables
+    assert 'test_iso_field_weather_2024' not in tables
     dlg.CBWeatherAllFields.setChecked(False)

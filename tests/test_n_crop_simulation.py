@@ -6,6 +6,7 @@ tests/test_import_weather.py, so it must run as part of the full suite
 stateful/order-dependent test setup. The Lemon Squeezy and Open-Meteo HTTP
 calls are both mocked so this test needs no network access.
 """
+import os
 from datetime import date, timedelta
 from unittest import mock
 
@@ -17,10 +18,27 @@ from ..GeoDataFarm import GeoDataFarm
 from ..database_scripts import crop_simulation as crop_simulation_module
 from ..database_scripts.crop_simulation import (
     DEV_BYPASS_LICENSE_SETTING, LICENSE_INSTANCE_SETTING, LICENSE_KEY_SETTING)
+from ..core import farm_license
+from ..support_scripts import PluginRunner
 from ..database_scripts.db import ensure_ferti_nutrient_column
+from ..database_scripts import weather_store
 from ..support_scripts import field_grid
 from ..support_scripts.fertilizer_timing_model import DailyWeather
 from . import gdf
+
+def _clear_stored_weather(db, field_name='test_field', year=2024):
+    """Removes one field's stored days from the shared weather.weather_<year>
+    table - tests/test_import_weather.py leaves test_field's 2024 days on
+    file, and _load_weather prefers stored days over a (mocked) live fetch."""
+    if 'weather_{}'.format(year) in db.get_tables_in_db('weather'):
+        db.execute_sql("DELETE FROM weather.weather_{} WHERE field_name = %s".format(year),
+                       params=(field_name,))
+
+
+def _fresh_events_table(db, year=2024):
+    """An empty weather.irrigation_events_<year> (shared by every field)."""
+    db.execute_sql("DROP TABLE IF EXISTS weather.irrigation_events_{}".format(year))
+    return weather_store.ensure_events_table(db, year)
 
 
 def _weather_series(start, days, rain_day_index, temp=15.0):
@@ -38,6 +56,17 @@ def _weather_series(start, days, rain_day_index, temp=15.0):
 def _clear_license(gdf: GeoDataFarm):
     gdf.crop_simulation.qsettings.remove(LICENSE_KEY_SETTING)
     gdf.crop_simulation.qsettings.remove(LICENSE_INSTANCE_SETTING)
+    farm_license.forget(PluginRunner(gdf.db))
+
+
+def _farm_license(gdf: GeoDataFarm):
+    return farm_license.read(PluginRunner(gdf.db))
+
+
+def _set_validated(gdf: GeoDataFarm, seconds_ago):
+    gdf.db.execute_sql(
+        "UPDATE public.pro_license SET last_validated = now() - make_interval(secs => %s)",
+        params=(seconds_ago,))
 
 
 def _select_test_field(gdf: GeoDataFarm):
@@ -71,9 +100,19 @@ def test_activate_license_saves_key_and_instance_id(gdf: GeoDataFarm):
 
     m.assert_called_once()
     assert m.call_args.args[0] == 'TEST-LICENSE-KEY'
-    assert gdf.crop_simulation.qsettings.value(LICENSE_KEY_SETTING) == 'TEST-LICENSE-KEY'
-    assert gdf.crop_simulation.qsettings.value(LICENSE_INSTANCE_SETTING) == 'instance-123'
+    # One activation per farm, not per computer: named after the farm and
+    # stored in the farm's database, where the web site reads it too.
+    assert m.call_args.args[1] == 'farm:' + gdf.db.dbname
+    stored = _farm_license(gdf)
+    assert stored['license_key'] == 'TEST-LICENSE-KEY'
+    assert stored['instance_id'] == 'instance-123'
+    assert not gdf.crop_simulation.qsettings.value(LICENSE_KEY_SETTING, '')
     assert 'unlocked' in page.LLicenseStatus.text()
+    # The same key again spends no second activation.
+    with mock.patch.object(gdf.crop_simulation.license_client, 'activate') as again:
+        page.PBActivateLicense.click()
+    again.assert_not_called()
+    _clear_license(gdf)
 
 
 def test_activate_license_with_rejected_key_stays_locked(gdf: GeoDataFarm):
@@ -86,7 +125,7 @@ def test_activate_license_with_rejected_key_stays_locked(gdf: GeoDataFarm):
                            return_value=payload):
         page.PBActivateLicense.click()
 
-    assert gdf.crop_simulation.qsettings.value(LICENSE_KEY_SETTING, '') != 'BAD-KEY'
+    assert _farm_license(gdf) is None
     assert 'Not licensed' in page.LLicenseStatus.text()
     assert gdf.crop_simulation.is_licensed() is False
 
@@ -97,30 +136,78 @@ def test_developer_license_bypass_only_works_in_test_mode(gdf: GeoDataFarm):
     original_test_mode = gdf.test_mode
     gdf.test_mode = False
     try:
-        assert gdf.crop_simulation.is_licensed() is False
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop(crop_simulation_module.DEV_ENV_VAR, None)
+            # Flag alone, outside test mode: ignored (a user's installation).
+            assert gdf.crop_simulation.is_licensed() is False
+            # Flag plus the developer env var: bypass works in the real app.
+            os.environ[crop_simulation_module.DEV_ENV_VAR] = '1'
+            assert gdf.crop_simulation.is_licensed() is True
     finally:
         gdf.test_mode = original_test_mode
         gdf.crop_simulation.qsettings.remove(DEV_BYPASS_LICENSE_SETTING)
 
 
-def test_license_network_failure_only_uses_recent_validation(gdf: GeoDataFarm):
-    from ..database_scripts.crop_simulation import LICENSE_LAST_VALIDATED_SETTING
-
+def test_rejected_license_updates_status_label(gdf: GeoDataFarm):
+    """A saved key reads "Licensed" at startup; once the live check rejects
+    it (e.g. expired) the label must say so instead of still claiming it."""
     gdf.crop_simulation.qsettings.setValue(LICENSE_KEY_SETTING, 'TEST-LICENSE-KEY')
     gdf.crop_simulation.qsettings.setValue(LICENSE_INSTANCE_SETTING, 'instance-123')
     gdf.crop_simulation.qsettings.remove(DEV_BYPASS_LICENSE_SETTING)
     with mock.patch.object(gdf.crop_simulation.license_client, 'validate',
-                           side_effect=crop_simulation_module.LicenseError('offline')):
-        gdf.crop_simulation.qsettings.setValue(LICENSE_LAST_VALIDATED_SETTING,
-                                               crop_simulation_module.time.time())
-        assert gdf.crop_simulation.is_licensed() is True
-        gdf.crop_simulation.qsettings.setValue(
-            LICENSE_LAST_VALIDATED_SETTING,
-            crop_simulation_module.time.time()
-            - crop_simulation_module.LICENSE_OFFLINE_GRACE_SECONDS - 1)
+                           return_value={'valid': False,
+                                         'error': 'This license key is expired.'}):
+        assert gdf.crop_simulation.is_licensed() is False
+    label = gdf.crop_simulation.license_dlg.LLicenseStatus.text()
+    assert 'Not licensed' in label and 'expired' in label
+    _clear_license(gdf)
+
+
+def test_rejected_license_updates_status_label(gdf: GeoDataFarm):
+    """A saved key reads "Licensed" at startup; once the live check rejects
+    it (e.g. expired) the label must say so instead of still claiming it."""
+    gdf.crop_simulation.qsettings.setValue(LICENSE_KEY_SETTING, 'TEST-LICENSE-KEY')
+    gdf.crop_simulation.qsettings.setValue(LICENSE_INSTANCE_SETTING, 'instance-123')
+    gdf.crop_simulation.qsettings.remove(DEV_BYPASS_LICENSE_SETTING)
+    with mock.patch.object(gdf.crop_simulation.license_client, 'validate',
+                           return_value={'valid': False,
+                                         'error': 'This license key is expired.'}):
+        assert gdf.crop_simulation.is_licensed() is False
+    label = gdf.crop_simulation.license_dlg.LLicenseStatus.text()
+    assert 'Not licensed' in label and 'expired' in label
+    _clear_license(gdf)
+
+
+def test_license_network_failure_only_uses_recent_validation(gdf: GeoDataFarm):
+    _clear_license(gdf)
+    gdf.crop_simulation.qsettings.remove(DEV_BYPASS_LICENSE_SETTING)
+    farm_license.store(PluginRunner(gdf.db), 'TEST-LICENSE-KEY', 'instance-123', 'farm:x')
+    with mock.patch.object(gdf.crop_simulation.license_client, 'validate',
+                           side_effect=crop_simulation_module.LicenseError('offline')) as m:
+        assert gdf.crop_simulation.is_licensed() is True       # checked today: no call
+        m.assert_not_called()
+        _set_validated(gdf, 3 * 24 * 3600)
+        assert gdf.crop_simulation.is_licensed() is True       # offline, within the grace
+        _set_validated(gdf, farm_license.OFFLINE_GRACE_S + 60)
         assert gdf.crop_simulation.is_licensed() is False
     _clear_license(gdf)
-    gdf.crop_simulation.qsettings.remove(LICENSE_LAST_VALIDATED_SETTING)
+
+
+def test_a_key_saved_on_this_computer_moves_to_the_farm(gdf: GeoDataFarm):
+    """Before 2026-12 the key was kept per computer; the first time the farm
+    is opened it moves into the farm's database (and is checked again)."""
+    _clear_license(gdf)
+    gdf.crop_simulation.qsettings.remove(DEV_BYPASS_LICENSE_SETTING)
+    gdf.crop_simulation.qsettings.setValue(LICENSE_KEY_SETTING, 'OLD-KEY')
+    gdf.crop_simulation.qsettings.setValue(LICENSE_INSTANCE_SETTING, 'instance-old')
+    with mock.patch.object(gdf.crop_simulation.license_client, 'validate',
+                           return_value={'valid': True}) as m:
+        assert gdf.crop_simulation.is_licensed() is True
+    m.assert_called_once_with('OLD-KEY', 'instance-old')
+    assert _farm_license(gdf)['license_key'] == 'OLD-KEY'
+    assert not gdf.crop_simulation.qsettings.value(LICENSE_KEY_SETTING, '')
+    _clear_license(gdf)
+
 
 
 def test_run_simulation_uses_advanced_tier_for_a_well_dated_potato_application(gdf: GeoDataFarm):
@@ -136,7 +223,7 @@ def test_run_simulation_uses_advanced_tier_for_a_well_dated_potato_application(g
     # docstring), so without this it would silently use that real table
     # instead of ever calling the mock below, defeating the point of this
     # test entirely.
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_weather_2024")
+    _clear_stored_weather(gdf.db)
     gdf.db.execute_sql(
         "DELETE FROM ferti.manual WHERE field = 'test_field' AND date_ = '2024-05-10'")
     gdf.db.execute_sql(
@@ -210,7 +297,7 @@ def test_run_simulation_shows_actual_yield_when_harvest_data_overlaps_the_field(
 
     # See the identical guard in test_run_simulation_uses_advanced_tier_
     # for_a_well_dated_potato_application above for why this is needed.
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_weather_2024")
+    _clear_stored_weather(gdf.db)
     gdf.db.execute_sql(
         "DELETE FROM ferti.manual WHERE field = 'test_field' AND date_ = '2024-05-10'")
     gdf.db.execute_sql(
@@ -390,19 +477,16 @@ def test_compute_cell_traces_accumulates_rain_and_irrigation_per_cell(gdf: GeoDa
     # cell_traces already carries. Reuses the same half-field irrigation
     # fixture as test_resolve_irrigation_by_cell_only_matches_covered_cells,
     # so roughly half the grid ends up irrigated and half doesn't.
-    table = 'test_field_irrigation_events_2024'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
-    gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
+    table = 'irrigation_events_2024'
+    _fresh_events_table(gdf.db)
     bbox = gdf.db.execute_and_return(
         "SELECT st_xmin(polygon), st_xmax(polygon), st_ymin(polygon),"
         " st_ymax(polygon) FROM fields WHERE field_name = 'test_field'")[0]
     xmin, xmax, ymin, ymax = bbox
     xmid = (xmin + xmax) / 2
     gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, polygon, source)"
-        " VALUES ('2024-05-03', 15.0, st_makeenvelope(%s, %s, %s, %s, 4326), 'raindancer')"
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, polygon, source)"
+        " VALUES (md5(random()::text), 'test_field', '2024-05-03', 15.0, st_makeenvelope(%s, %s, %s, %s, 4326), 'raindancer')"
         .format(table), params=(xmin - 1, ymin - 1, xmid, ymax + 1))
 
     # _weather_series returns raw dicts (mimicking OpenMeteoClient's own
@@ -828,17 +912,14 @@ def test_harvest_count_combines_manual_and_import_sources(gdf: GeoDataFarm):
 
 
 def test_dated_table_exists_finds_weather_and_irrigation_style_tables(gdf: GeoDataFarm):
-    # weather.<field>_weather_<year>/weather.<field>_irrigation_events_<year>
-    # are the only storage either category ever has (no manual path for
-    # either) - _dated_table_exists is what the "Data inventory" tab uses
-    # to find them without already knowing which years exist.
-    table = 'test_field_weather_2021'
-    gdf.db.execute_sql(f"DROP TABLE IF EXISTS weather.{table}")
-    gdf.db.execute_sql(
-        f"CREATE TABLE weather.{table} (row_id serial PRIMARY KEY,"
-        " date_ date, precipitation_mm double precision)")
-    gdf.db.execute_sql(
-        f"INSERT INTO weather.{table} (date_, precipitation_mm) VALUES ('2021-05-01', 3.0)")
+    # weather.weather_<year>/weather.irrigation_events_<year> are the only
+    # storage either category ever has (no manual path for either), shared
+    # by every field - _dated_table_exists is what the "Data inventory" tab
+    # uses to find a field's rows without already knowing which years exist.
+    _clear_stored_weather(gdf.db, year=2021)
+    _clear_stored_weather(gdf.db, field_name='test_iso_field', year=2021)
+    weather_store.store_daily_weather(gdf.db, 'test_field', [
+        {'date': '2021-05-01', 'precipitation_mm': 3.0, 'et0_mm': None, 'temp_mean_c': None}])
 
     found, count = gdf.crop_simulation._dated_table_exists('test_field', 2021, 'weather')
     missing_found, missing_count = gdf.crop_simulation._dated_table_exists(
@@ -848,8 +929,12 @@ def test_dated_table_exists_finds_weather_and_irrigation_style_tables(gdf: GeoDa
     assert count == 1
     assert missing_found is False
     assert missing_count == 0
+    # Another field's rows in the same year's table don't count.
+    other_found, _other_count = gdf.crop_simulation._dated_table_exists(
+        'test_iso_field', 2021, 'weather')
+    assert other_found is False
 
-    gdf.db.execute_sql(f"DROP TABLE IF EXISTS weather.{table}")
+    _clear_stored_weather(gdf.db, year=2021)
 
 
 def test_field_year_inventory_returns_all_six_categories(gdf: GeoDataFarm):
@@ -943,7 +1028,7 @@ def test_load_weather_warns_instead_of_erroring_on_api_failure(gdf: GeoDataFarm)
     # prefers stored data over a live fetch (see its own docstring), so
     # without dropping it here this year would never even attempt the
     # mocked call below.
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_weather_2024")
+    _clear_stored_weather(gdf.db)
     with mock.patch.object(gdf.crop_simulation.weather_client, 'daily_weather',
                           side_effect=OpenMeteoError('boom')):
         weather, warning = gdf.crop_simulation._load_weather(
@@ -957,7 +1042,7 @@ def test_load_weather_warns_instead_of_erroring_on_api_failure(gdf: GeoDataFarm)
 def test_load_weather_warns_when_open_meteo_returns_nothing(gdf: GeoDataFarm):
     # See the identical guard in test_load_weather_warns_instead_of_
     # erroring_on_api_failure above for why this is needed.
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_weather_2024")
+    _clear_stored_weather(gdf.db)
     with mock.patch.object(gdf.crop_simulation.weather_client, 'daily_weather',
                           return_value=[]):
         weather, warning = gdf.crop_simulation._load_weather(
@@ -975,15 +1060,9 @@ def test_load_weather_prefers_a_fully_stored_year_over_a_live_fetch(gdf: GeoData
     # per-minute rate limit and silently losing fields that had nothing
     # actually missing. A year already stored must not hit the API at
     # all.
-    table = 'test_field_weather_2024'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
-    gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " precipitation_mm double precision, temp_mean_c double precision,"
-        " et0_mm double precision, polygon geometry, source text)".format(table))
-    gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, precipitation_mm, temp_mean_c, et0_mm, source)"
-        " VALUES ('2024-05-05', 3.5, 14.0, 2.1, 'open-meteo')".format(table))
+    _clear_stored_weather(gdf.db)
+    weather_store.store_daily_weather(gdf.db, 'test_field', [
+        {'date': '2024-05-05', 'precipitation_mm': 3.5, 'temp_mean_c': 14.0, 'et0_mm': 2.1}])
 
     with mock.patch.object(gdf.crop_simulation.weather_client, 'daily_weather') as m:
         weather, warning = gdf.crop_simulation._load_weather(
@@ -997,7 +1076,7 @@ def test_load_weather_prefers_a_fully_stored_year_over_a_live_fetch(gdf: GeoData
     assert matching[0].temp_mean_c == 14.0
     assert matching[0].et0_mm == 2.1
 
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
+    _clear_stored_weather(gdf.db)
 
 
 def test_load_weather_merges_stored_and_live_fetched_years(gdf: GeoDataFarm):
@@ -1005,15 +1084,10 @@ def test_load_weather_merges_stored_and_live_fetched_years(gdf: GeoDataFarm):
     # stored data for the years it has and only live-fetch the genuinely
     # missing ones - not blindly re-fetch the whole requested range live
     # just because one year in it is missing.
-    table = 'test_field_weather_2023'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
-    gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " precipitation_mm double precision, temp_mean_c double precision,"
-        " et0_mm double precision, polygon geometry, source text)".format(table))
-    gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, precipitation_mm, temp_mean_c, et0_mm, source)"
-        " VALUES ('2023-12-20', 1.0, 2.0, 0.5, 'open-meteo')".format(table))
+    _clear_stored_weather(gdf.db, year=2023)
+    _clear_stored_weather(gdf.db, year=2024)
+    weather_store.store_daily_weather(gdf.db, 'test_field', [
+        {'date': '2023-12-20', 'precipitation_mm': 1.0, 'temp_mean_c': 2.0, 'et0_mm': 0.5}])
 
     live_day = {'date': '2024-01-05', 'precipitation_mm': 4.0, 'et0_mm': 1.0,
                'temp_mean_c': 1.5, 'solar_radiation_mj_m2': 3.0, 'daylight_hours': 7.0}
@@ -1033,7 +1107,7 @@ def test_load_weather_merges_stored_and_live_fetched_years(gdf: GeoDataFarm):
     assert '2023-12-20' in dates  # from the stored table
     assert '2024-01-05' in dates  # from the live fetch
 
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
+    _clear_stored_weather(gdf.db, year=2023)
 
 
 def test_add_and_remove_planned_event_updates_list_and_widget(gdf: GeoDataFarm):
@@ -1236,15 +1310,12 @@ def test_crop_override_is_applied_to_events_missing_a_crop(gdf: GeoDataFarm):
 
 
 def test_load_irrigation_sums_logged_events_within_the_date_range(gdf: GeoDataFarm):
-    table = 'test_field_irrigation_events_2024'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
+    table = 'irrigation_events_2024'
+    _fresh_events_table(gdf.db)
     gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
-    gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, source) VALUES"
-        " ('2024-06-01', 10.0, 'manual'), ('2024-06-01', 5.0, 'manual'),"
-        " ('2024-06-10', 8.0, 'manual'), ('2024-12-25', 20.0, 'manual')"
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, source) VALUES"
+        " (md5(random()::text), 'test_field', '2024-06-01', 10.0, 'manual'), (md5(random()::text), 'test_field', '2024-06-01', 5.0, 'manual'),"
+        " (md5(random()::text), 'test_field', '2024-06-10', 8.0, 'manual'), (md5(random()::text), 'test_field', '2024-12-25', 20.0, 'manual')"
         .format(table))
 
     totals = gdf.crop_simulation._load_irrigation('test_field', '2024-06-01', '2024-06-30')
@@ -1261,26 +1332,23 @@ def test_load_irrigation_weights_each_strip_by_its_share_of_the_field(gdf: GeoDa
     # the field, each 10mm: the field as a whole received 10mm, not 20mm.
     # A strip covering the whole field counts in full, and a row without a
     # geometry (manual entry) keeps its full mm.
-    table = 'test_field_irrigation_events_2024'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
-    gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
+    table = 'irrigation_events_2024'
+    _fresh_events_table(gdf.db)
     bbox = gdf.db.execute_and_return(
         "SELECT st_xmin(polygon), st_xmax(polygon), st_ymin(polygon),"
         " st_ymax(polygon) FROM fields WHERE field_name = 'test_field'")[0]
     xmin, xmax, ymin, ymax = bbox
     xmid = (xmin + xmax) / 2
-    insert = ("INSERT INTO weather.{} (date_, irrigation_mm, polygon, source) VALUES"
-              " (%s, %s, st_intersection(st_makeenvelope(%s, %s, %s, %s, 4326),"
+    insert = ("INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, polygon, source) VALUES"
+              " (md5(random()::text), 'test_field', %s, %s, st_intersection(st_makeenvelope(%s, %s, %s, %s, 4326),"
               " (SELECT polygon FROM fields WHERE field_name = 'test_field')),"
               " 'raindancer')".format(table))
     gdf.db.execute_sql(insert, params=('2024-06-01', 10.0, xmin - 1, ymin - 1, xmid, ymax + 1))
     gdf.db.execute_sql(insert, params=('2024-06-01', 10.0, xmid, ymin - 1, xmax + 1, ymax + 1))
     gdf.db.execute_sql(insert, params=('2024-06-05', 7.0, xmin - 1, ymin - 1, xmax + 1, ymax + 1))
     gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, source)"
-        " VALUES ('2024-06-09', 4.0, 'manual')".format(table))
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, source)"
+        " VALUES (md5(random()::text), 'test_field', '2024-06-09', 4.0, 'manual')".format(table))
 
     totals = gdf.crop_simulation._load_irrigation('test_field', '2024-06-01', '2024-06-30')
 
@@ -1294,7 +1362,7 @@ def test_load_irrigation_weights_each_strip_by_its_share_of_the_field(gdf: GeoDa
 
 def test_load_irrigation_returns_empty_when_no_table_exists(gdf: GeoDataFarm):
     gdf.db.execute_sql(
-        "DROP TABLE IF EXISTS weather.test_field_irrigation_events_2024")
+        "DROP TABLE IF EXISTS weather.irrigation_events_2024")
 
     totals = gdf.crop_simulation._load_irrigation('test_field', '2024-06-01', '2024-06-30')
 
@@ -1303,7 +1371,7 @@ def test_load_irrigation_returns_empty_when_no_table_exists(gdf: GeoDataFarm):
 
 def test_run_simulation_uses_logged_irrigation_in_the_season_estimate(gdf: GeoDataFarm):
     gdf.crop_simulation.qsettings.setValue(DEV_BYPASS_LICENSE_SETTING, True)
-    table = 'test_field_irrigation_events_2024'
+    table = 'irrigation_events_2024'
     gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
     gdf.db.execute_sql(
         "DELETE FROM soil.manual WHERE field = 'test_field' AND date_ = '2024-06-01'")
@@ -1330,12 +1398,10 @@ def test_run_simulation_uses_logged_irrigation_in_the_season_estimate(gdf: GeoDa
     gdf.crop_simulation._populate_settings_dialog(dry_crop_name)
     dry_run_text = gdf.crop_simulation.settings_dlg.TEResults.toPlainText()
 
+    _fresh_events_table(gdf.db)
     gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
-    gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, source) VALUES"
-        " ('2024-06-03', 25.0, 'manual')".format(table))
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, source) VALUES"
+        " (md5(random()::text), 'test_field', '2024-06-03', 25.0, 'manual')".format(table))
     with mock.patch.object(gdf.crop_simulation.weather_client, 'daily_weather',
                           return_value=weather):
         page.PBRun.click()
@@ -1361,7 +1427,7 @@ def test_run_simulation_warns_about_legacy_undated_irrigation_grid(gdf: GeoDataF
     # a field with only that kind of data must be told to re-log it, not
     # silently show as "no irrigation logged".
     gdf.crop_simulation.qsettings.setValue(DEV_BYPASS_LICENSE_SETTING, True)
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.test_field_irrigation_events_2024")
+    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.irrigation_events_2024")
     gdf.db.execute_sql("DROP TABLE IF EXISTS weather.irrigation_2024")
     gdf.db.execute_sql(
         "CREATE TABLE weather.irrigation_2024 (field_row_id serial,"
@@ -1432,20 +1498,17 @@ def test_run_simulation_builds_a_per_cell_stress_map(gdf: GeoDataFarm):
 def test_resolve_irrigation_by_cell_only_matches_covered_cells(gdf: GeoDataFarm):
     # A Raindancer-sourced row's real (not whole-field) geometry should
     # only water the cells it actually covers - see
-    # import_data/handle_irrigation.py's _store_dated_operation.
-    table = 'test_field_irrigation_events_2024'
-    gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
-    gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
+    # import_data/handle_irrigation.py's store_operations.
+    table = 'irrigation_events_2024'
+    _fresh_events_table(gdf.db)
     bbox = gdf.db.execute_and_return(
         "SELECT st_xmin(polygon), st_xmax(polygon), st_ymin(polygon),"
         " st_ymax(polygon) FROM fields WHERE field_name = 'test_field'")[0]
     xmin, xmax, ymin, ymax = bbox
     xmid = (xmin + xmax) / 2
     gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, polygon, source)"
-        " VALUES ('2024-06-03', 20.0, st_makeenvelope(%s, %s, %s, %s, 4326), 'raindancer')"
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, polygon, source)"
+        " VALUES (md5(random()::text), 'test_field', '2024-06-03', 20.0, st_makeenvelope(%s, %s, %s, %s, 4326), 'raindancer')"
         .format(table), params=(xmin - 1, ymin - 1, xmid, ymax + 1))
 
     cells = field_grid.build_grid(gdf.db, 'test_field')
@@ -1471,16 +1534,14 @@ def test_resolve_irrigation_by_cell_covers_every_cell_a_wide_pass_overlaps(gdf: 
     # water every cell it actually overlaps, exactly like a narrow one
     # only waters the cells it overlaps (see the "only_matches_covered_
     # cells" test above).
-    table = 'test_field_irrigation_events_2024'
+    table = 'irrigation_events_2024'
     gdf.db.execute_sql("DROP TABLE IF EXISTS weather.{}".format(table))
     field_polygon_wkt = gdf.db.execute_and_return(
         "SELECT st_astext(polygon) FROM fields WHERE field_name = 'test_field'")[0][0]
+    _fresh_events_table(gdf.db)
     gdf.db.execute_sql(
-        "CREATE TABLE weather.{} (row_id serial PRIMARY KEY, date_ date,"
-        " irrigation_mm double precision, polygon geometry, source text)".format(table))
-    gdf.db.execute_sql(
-        "INSERT INTO weather.{} (date_, irrigation_mm, polygon, source)"
-        " VALUES ('2024-06-03', 15.0, st_geomfromtext(%s, 4326), 'manual')".format(table),
+        "INSERT INTO weather.{} (run_key, field_name, date_, irrigation_mm, polygon, source)"
+        " VALUES (md5(random()::text), 'test_field', '2024-06-03', 15.0, st_geomfromtext(%s, 4326), 'manual')".format(table),
         params=(field_polygon_wkt,))
 
     cells = field_grid.build_grid(gdf.db, 'test_field')

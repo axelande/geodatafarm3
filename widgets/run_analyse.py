@@ -66,5 +66,5 @@ class RunAnalyseDialog(QtWidgets.QDialog, FORM_CLASS):
                 table[row][column] = index.data()
             stream = io.StringIO()
             csv.writer(stream).writerows(table)
-            QtWidgets.qApp.clipboard().setText(stream.getvalue())
+            QtWidgets.QApplication.clipboard().setText(stream.getvalue())
 

@@ -1,0 +1,19 @@
+# Lets other projects install this folder as the package `geodatafarm_core`:
+#   uv add "geodatafarm-core @ git+https://github.com/axelande/geodatafarm3#subdirectory=core"
+#   uv add --editable ../geodatafarm3/core          (local development)
+# The QGIS plugin itself just imports it as `.core`.
+[project]
+name = "geodatafarm-core"
+version = "0.1.0"
+description = "QGIS-free core of GeoDataFarm, shared by the plugin, the web site and the API"
+license = "AGPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "geodatafarm_core" = "." }
+packages = ["geodatafarm_core"]

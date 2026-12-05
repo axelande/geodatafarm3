@@ -46,12 +46,16 @@ class AddLayerToCanvas:
             for item in (list_widget or []):
                 if item.checkState() == 2:
                     tables.append(str(item.text()))
-            temp_d = self.parent.db.get_indexes(', '.join("'" + str(e) + "'" for e in tables)[1:-1], schema)
-            for key in temp_d.keys():
-                if temp_d[key]['index_col'] == 'field_row_id':
-                    continue
-                ins += 1
-                self.parameters[ins] = temp_d[key]
+            # One lookup per table: get_indexes matches ``relname = %s``, so
+            # a comma-joined list of several names matched no table at all
+            # and the dialog came up empty whenever >1 data set was checked.
+            for table in tables:
+                temp_d = self.parent.db.get_indexes(table, schema)
+                for key in temp_d.keys():
+                    if temp_d[key]['index_col'] == 'field_row_id':
+                        continue
+                    ins += 1
+                    self.parameters[ins] = temp_d[key]
 
     def add_2_canvas(self, data):
         """Adds the parameter to the canvas

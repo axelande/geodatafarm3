@@ -1611,47 +1611,12 @@ class CreateGuideFile:
         given, its PDT definition is embedded and the PDV references it via the
         ProductIdRef attribute, so the prescription is tied to that product.
         """
-        task_dir = os.path.join(out_folder, 'TASKDATA')
-        os.makedirs(task_dir, exist_ok=True)
-        grid_name = 'GRD00000'
-
-        # Binary grid: row 0 = southernmost (GridMinimumNorthPosition).
-        bin_path = os.path.join(task_dir, grid_name + '.BIN')
-        with open(bin_path, 'wb') as bin_file:
-            for gj in range(nrows):
-                for gi in range(ncols):
-                    bin_file.write(struct.pack('<i', int(grid[gj][gi])))
-        file_length = os.path.getsize(bin_path)
-
-        safe_task = self._xml_attr(task_name)
-        # A product definition (PDT) must precede the task it is referenced
-        # from. The PDV then points at it through ProductIdRef (attribute C).
-        pdt_line = ''
-        pdv_product_ref = ''
-        if product and product.get('id'):
-            pid = self._xml_attr(product['id'])
-            pname = self._xml_attr(product.get('name', '') or product['id'])
-            pdt_line = f'  <PDT A="{pid}" B="{pname}"/>\n'
-            pdv_product_ref = f' C="{pid}"'
-
-        xml = (
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<ISO11783_TaskData VersionMajor="4" VersionMinor="0"'
-            ' ManagementSoftwareManufacturer="GeoDataFarm"'
-            ' ManagementSoftwareVersion="1.0" DataTransferOrigin="1">\n'
-            + pdt_line +
-            f'  <TSK A="TSK1" B="{safe_task}" G="1">\n'
-            '    <TZN A="1">\n'
-            f'      <PDV A="{ddi}" B="0"{pdv_product_ref}/>\n'
-            '    </TZN>\n'
-            f'    <GRD A="{miny:.9f}" B="{minx:.9f}" C="{dlat:.9f}"'
-            f' D="{dlon:.9f}" E="{ncols}" F="{nrows}" G="{grid_name}"'
-            f' H="{file_length}" I="2" J="1"/>\n'
-            '  </TSK>\n'
-            '</ISO11783_TaskData>\n')
-        xml_path = os.path.join(task_dir, 'TASKDATA.XML')
-        with open(xml_path, 'w', encoding='utf-8') as xml_file:
-            xml_file.write(xml)
+        try:
+            from ..core import isoxml
+        except ImportError:  # imported as a top-level package (tests, tools)
+            from core import isoxml
+        isoxml.write_taskdata(out_folder, grid, minx, miny, dlon, dlat,
+                              ncols, nrows, ddi, task_name, product)
 
     def iso_help(self: Self) -> None:
         """Show help for the ISO-XML tab."""

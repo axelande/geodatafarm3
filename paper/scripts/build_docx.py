@@ -49,7 +49,7 @@ FIGURE_FILES = {
           'observations to the two analyses examined in this study.'),
     '2': ('fig_percentile_schematic.png',
           'Figure 2. How the productivity index is built, on a nine-cell field. (a) Three sources '
-          'in different units: two yield maps and a clay map; one cell has no 2024 value. (b) Each '
+          'in different units: two yield maps, with the average yield per cell and a clay map; one cell has no 2024 value. (b) Each '
           'source converted to inclusive percentile ranks (Eq. 5): the best cell scores 100 and the '
           'worst 0, tied cells share a rank. (c) The index as the equal-weight mean of the ranks '
           'available in each cell, and its five classes at the default boundaries. The numbers '
@@ -138,13 +138,19 @@ def add_runs(paragraph, text):
             run = paragraph.add_run(part)
             run.font.highlight_color = WD_COLOR_INDEX.YELLOW
         elif re.fullmatch(r'[A-Za-z]+_\{[^}]+\}', part):
+            # a variable with a subscript: italic like the symbols in the
+            # equations Word builds (letters italic, digits upright)
             base, sub = part.split('_{')
-            paragraph.add_run(base)
-            paragraph.add_run(sub[:-1]).font.subscript = True
+            paragraph.add_run(base).italic = True
+            run = paragraph.add_run(sub[:-1])
+            run.font.subscript = True
+            run.italic = not sub[:-1].isdigit()
         elif re.fullmatch(r'[A-Za-z]+\^\{[^}]+\}', part):
             base, sup = part.split('^{')
-            paragraph.add_run(base)
-            paragraph.add_run(sup[:-1]).font.superscript = True
+            paragraph.add_run(base).italic = True
+            run = paragraph.add_run(sup[:-1])
+            run.font.superscript = True
+            run.italic = not sup[:-1].isdigit()
         else:
             paragraph.add_run(part)
 

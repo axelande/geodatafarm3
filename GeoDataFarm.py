@@ -38,7 +38,7 @@ if sys.platform == 'win32':
 else:
     sys.path.append('/usr/lib/qgis')
     sys.path.append('/usr/share/qgis/python/plugins')
-from qgis.core import QgsApplication
+from qgis.core import QgsApplication, QgsTask
 
 from qgis.PyQt import QtCore
 from qgis.PyQt.QtCore import QSettings, QTranslator, qVersion, QCoreApplication
@@ -62,6 +62,7 @@ from .database_scripts.db import DB, ensure_ferti_nutrient_column
 from .database_scripts.mean_analyse import Analyze
 from .database_scripts.plan_ahead import PlanAhead
 from .database_scripts.crop_simulation import CropSimulation
+from .database_scripts import weather_migration
 from .database_scripts.table_managment import TableManagement
 from .import_data.handle_irrigation import IrrigationHandler
 from .import_data.save_planting_data import SavePlanting
@@ -634,9 +635,89 @@ class GeoDataFarm:
             self.dock_widget.PBFixRows.clicked.connect(self.fix_rows)
             self.dock_widget.PBRunAnalyses.clicked.connect(self.run_analyse)
             self.dock_widget.PBAdd2Canvas.clicked.connect(self.add_selected_tables)
-            self.dock_widget.PBWebbpage.clicked.connect(lambda: webbrowser.open('http://www.geodatafarm.com/'))
+            self.dock_widget.PBWebbpage.clicked.connect(lambda: webbrowser.open('https://www.geodatafarm.com/help/qgis/'))
             self.dock_widget.PBSponsor.clicked.connect(lambda: webbrowser.open('https://github.com/sponsors/axelande'))
             self.dock_widget.PBHvInterpolateData.clicked.connect(self.run_interpolate_harvest)
+        self._offer_weather_migration()
+
+    def _offer_weather_migration(self) -> None:
+        """Offers to move this farm's weather data from the old
+        one-table-per-field-per-year layout to three tables per year (see
+        database_scripts/weather_migration.py). Asked on every connect while
+        old tables are still pending, never done silently. The copy runs in
+        a QgsTask; the old tables are kept until the user agrees to remove
+        them."""
+        if self.test_mode or self.db is None:
+            return
+        try:
+            pending = weather_migration.pending_tables(self.db)
+        except Exception as e:
+            self._log_exception('Failed to look for old weather tables', e)
+            return
+        movable = [p for p in pending if p[2] is not None]
+        if not movable:
+            return
+        answer = QMessageBox.question(
+            self.dock_widget, self.tr('Update weather data storage'),
+            self.tr('This farm stores weather and irrigation data in {n} '
+                    'separate tables (one per field and year). GeoDataFarm now '
+                    'keeps them in three tables per year instead.\n\n'
+                    'Move the data now? The old tables are kept until you '
+                    'choose to remove them.').format(n=len(movable)))
+        if answer != QMessageBox.Yes:
+            return
+        task = QgsTask.fromFunction(
+            self.tr('Moving weather data to the new storage'),
+            self._weather_migration_task,
+            on_finished=self._on_weather_migration_finished)
+        self._weather_migration_qgs_task = task
+        self.tsk_mngr.addTask(task)
+
+    def _weather_migration_task(self, task):
+        """Runs on the task's worker thread - plain data back only."""
+        return weather_migration.migrate(
+            self.db, progress=lambda done, total: task.setProgress(done / total * 100),
+            is_canceled=task.isCanceled)
+
+    def _on_weather_migration_finished(self, exception, result=None):
+        """Back on the UI thread: reports the outcome and, if everything
+        was copied, offers to drop the old tables."""
+        if exception is not None:
+            self._log_exception('Moving weather data failed', exception)
+            return
+        if not result:
+            return
+        if result['failed']:
+            report_warning(self.tr(
+                'Moved {n} table(s), but {f} could not be moved: {names}. '
+                'Their data is unchanged.').format(
+                    n=result['migrated'], f=len(result['failed']),
+                    names=', '.join(t for t, _e in result['failed'][:5])))
+        else:
+            report_success(self.tr('Moved weather data from {n} table(s).').format(
+                n=result['migrated']))
+        if result['unmatched']:
+            report_info(self.tr(
+                '{n} old weather table(s) belong to fields that no longer exist '
+                'and were left as they are: {names}').format(
+                    n=len(result['unmatched']),
+                    names=', '.join(result['unmatched'][:5])))
+        if self.populate is not None:
+            self.populate.update_table_list()
+        if result['failed'] or not result['migrated']:
+            return
+        answer = QMessageBox.question(
+            self.dock_widget, self.tr('Remove old weather tables?'),
+            self.tr('All data has been copied. Remove the {n} old tables now?\n\n'
+                    'Choose No if another computer still runs an older '
+                    'GeoDataFarm version on this farm.').format(
+                        n=result['migrated']),
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if answer == QMessageBox.Yes:
+            dropped = weather_migration.drop_migrated_tables(self.db)
+            report_success(self.tr('Removed {n} old weather table(s).').format(n=dropped))
+            if self.populate is not None:
+                self.populate.update_table_list()
 
     def journal_field_specs(self, operation):
         """The Add-data form's ``field_provider``: this farm's configured

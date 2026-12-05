@@ -1,6 +1,5 @@
 from typing import Self
 from datetime import datetime
-from string import ascii_letters, digits as str_digits
 import os
 
 from qgis.PyQt.QtCore import QCoreApplication
@@ -35,37 +34,13 @@ class TR:
         return QCoreApplication.translate(self.class_name, message)
 
 
-def check_text(text: str, allow_first_digit: bool=False) -> str:
-    """Checks that the text only contains ascii letters and numbers
-
-    Parameters
-    ----------
-    text: str
-
-    Returns
-    -------
-    str
-        A text string with only ascii letters and numbers but starting with a number
-    """
-    only_char = ''
-    for i, letter in enumerate(text):
-        if letter in ascii_letters:
-            only_char += letter
-        elif allow_first_digit and i == 0 and letter in str_digits:
-            only_char += letter
-        elif i > 0 and letter in str_digits:
-            only_char += letter
-        elif letter == '%':
-            only_char += 'pct'
-        elif letter == '1':
-            only_char += 'one'
-        elif letter == '/':
-            only_char += '_per_'
-        elif letter == ' ':
-            only_char += '_'
-        else:
-            only_char += "_"
-    return only_char.lower()
+# check_text lives in core/naming.py, shared with the web site and the API
+# so every client derives the same Postgres names. Re-exported here because
+# the plugin imports it from support_scripts everywhere.
+try:
+    from ..core.naming import check_text  # noqa: F401,E402
+except ImportError:  # support_scripts imported as a top-level package (dev scripts)
+    from core.naming import check_text  # noqa: F401,E402
 
 
 def isfloat(x: str) -> bool:
@@ -111,6 +86,20 @@ def db_rows(result) -> list:
     list
     """
     return result if isinstance(result, list) else []
+
+
+class PluginRunner:
+    """The plugin's ``DB`` as a core runner (core/sql_runner.py): ``rows``
+    and ``run``, so core storage code can use the plugin's connection."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def rows(self, sql, params=None):
+        return db_rows(self.db.execute_and_return(sql, params=params))
+
+    def run(self, sql, params=None):
+        self.db.execute_sql(sql, params=params)
 
 
 def isint(x: str) -> bool:

@@ -4,7 +4,10 @@ from qgis.PyQt.QtCore import QSettings
 from qgis.PyQt.QtWidgets import QMessageBox
 import requests
 import hashlib
-from ..support_scripts.__init__ import check_text, TR, isint
+import psycopg2
+from ..support_scripts.__init__ import TR, isint
+from ..core import farm_schema
+from ..core.naming import derive_login
 from ..support_scripts.notifier import report_success, report_warning, report_error
 from .db import DB
 #from ..GeoDataFarm import GeoDataFarm
@@ -77,10 +80,8 @@ class CreateFarm:
             report_warning(self.tr(
                 'The farm name can not start with a number'))
             return
-        username = check_text(username_inp)
-        password = check_text(password_inp).encode('utf-8')
-        farmname = check_text(farmname_inp)
-        password = hashlib.sha256(password).hexdigest()
+        username, password, farmname = self._derive_login(
+            username_inp, password_inp, farmname_inp)
         insertion_ok = False
         try:
             r = requests.post(
@@ -127,10 +128,8 @@ class CreateFarm:
         username_inp = self.CF.user_name.text()
         password_inp = self.CF.pass_word.text()
         farmname_inp = self.CF.farm_name.text()
-        username = check_text(username_inp)
-        password = check_text(password_inp).encode('utf-8')
-        farmname = check_text(farmname_inp)
-        password = hashlib.sha256(password).hexdigest()
+        username, password, farmname = self._login_names(
+            username_inp, password_inp, farmname_inp)
 
         if not self.parent_widget.test_mode:
             for key, value in zip(["username", "dbpass", "farmname"], [username, password, farmname]):
@@ -146,6 +145,42 @@ class CreateFarm:
         self.parent_widget.populate.reload_fields()
         self.parent_widget.populate.reload_crops()
         self.CF.done(0)
+
+    @staticmethod
+    def _derive_login(username_inp: str, password_inp: str, farmname_inp: str,
+                      legacy: bool = False) -> tuple:
+        """The database user, password hash and database (farm) name the
+        typed-in credentials map to - see core.naming. ``legacy`` gives the
+        pre-2026-11 spelling (å/ä/ö -> "_") that older farms were created
+        with."""
+        return derive_login(username_inp, password_inp, farmname_inp, legacy=legacy)
+
+    def _login_names(self: Self, username_inp: str, password_inp: str,
+                     farmname_inp: str) -> tuple:
+        """Like :meth:`_derive_login`, but for an existing farm: when the
+        input contains letters whose spelling changed (å/ä/ö, accents),
+        tries the current spelling first and falls back to the old one, so
+        farms and passwords created before the change still connect."""
+        current = self._derive_login(username_inp, password_inp, farmname_inp)
+        legacy = self._derive_login(username_inp, password_inp, farmname_inp, legacy=True)
+        if current == legacy or self.parent_widget.test_mode:
+            return current
+        for candidate in (current, legacy):
+            if self._can_connect(*candidate):
+                return candidate
+        return current
+
+    @staticmethod
+    def _can_connect(username: str, password: str, farmname: str) -> bool:
+        """A one-off connection attempt to the GeoDataFarm server (the same
+        host database_scripts/db.py's DB uses)."""
+        try:
+            conn = psycopg2.connect(host='geodatafarm.com', dbname=farmname, user=username,
+                                    password=password, connect_timeout=10)
+        except psycopg2.Error:
+            return False
+        conn.close()
+        return True
 
     def reset_db_connections(self: Self) -> None:
         """Resets the database connection"""
@@ -172,157 +207,17 @@ class CreateFarm:
         database."""
         if self.db is None:
             self._connect_to_db()
-        sql = """CREATE OR REPLACE FUNCTION public.makegrid_2d (
-      bound_polygon public.geometry,
-      width_step integer,
-      height_step integer
-    )
-    RETURNS public.geometry AS
-    $body$
-    DECLARE
-      Xmin DOUBLE PRECISION;
-      Xmax DOUBLE PRECISION;
-      Ymax DOUBLE PRECISION;
-      X DOUBLE PRECISION;
-      Y DOUBLE PRECISION;
-      NextX DOUBLE PRECISION;
-      NextY DOUBLE PRECISION;
-      CPoint public.geometry;
-      sectors public.geometry[];
-      i INTEGER;
-      SRID INTEGER;
-    BEGIN
-      Xmin := ST_XMin(bound_polygon);
-      Xmax := ST_XMax(bound_polygon);
-      Ymax := ST_YMax(bound_polygon);
-      SRID := ST_SRID(bound_polygon);
-
-      Y := ST_YMin(bound_polygon); --current sector's corner coordinate
-      i := -1;
-      <<yloop>>
-      LOOP
-        IF (Y > Ymax) THEN  
-            EXIT;
-        END IF;
-
-        X := Xmin;
-        <<xloop>>
-        LOOP
-          IF (X > Xmax) THEN
-              EXIT;
-          END IF;
-
-          CPoint := ST_SetSRID(ST_MakePoint(X, Y), SRID);
-          NextX := ST_X(ST_Project(CPoint::geography, $2, radians(90))::geometry);
-          NextY := ST_Y(ST_Project(CPoint::geography, $3, radians(0))::geometry);
-
-          i := i + 1;
-          sectors[i] := ST_MakeEnvelope(X, Y, NextX, NextY, SRID);
-
-          X := NextX;
-        END LOOP xloop;
-        CPoint := ST_SetSRID(ST_MakePoint(X, Y), SRID);
-        NextY := ST_Y(ST_Project(CPoint::geography, $3, radians(0))::geometry);
-        Y := NextY;
-      END LOOP yloop;
-
-      RETURN ST_Collect(sectors);
-    END;
-    $body$
-    LANGUAGE 'plpgsql';"""
-        self.db.execute_sql(sql)
+        self.db.execute_sql(farm_schema.MAKEGRID_2D_SQL)
 
     def add_tables(self, first_year):
         """Add field, crops and manual tables to the database"""
         if self.db is None:
             self._connect_to_db()
-        sql = """CREATE table fields(field_row_id serial,
-            field_name text COLLATE pg_catalog."default" NOT NULL,
-            years text,
-            polygon geometry(Polygon,4326),"""
-        for year in range(first_year, 2051):
-            sql += """_{y} text,
-            """.format(y=year)
-        sql += """CONSTRAINT p_key_field PRIMARY KEY (field_row_id),
-            CONSTRAINT field_name UNIQUE (field_name))"""
-        self.db.execute_sql(sql)
-        sql = """CREATE table crops(row_id serial,
-            crop_name text COLLATE pg_catalog."default" NOT NULL,
-            CONSTRAINT p_key_crop PRIMARY KEY (row_id),
-            CONSTRAINT crop_name UNIQUE (crop_name))"""
-        self.db.execute_sql(sql)
-        sql = """CREATE table plant.manual(field text, 
-            crop text, 
-            date_ date, 
-            date_text text,
-            variety text, 
-            spacing text, 
-            seed_rate text, 
-            saw_depth text, 
-            other text, 
-            table_ text)"""
-        self.db.execute_sql(sql)
-        sql = """create table ferti.manual(field text,
-            crop text,
-            date_ date,
-            date_text text,
-            variety text,
-            rate text,
-            nutrient text NOT NULL DEFAULT 'N',
-            saw_depth text,
-            other text,
-            table_ text)"""
-        self.db.execute_sql(sql)
-        sql = """create table spray.manual(field text, 
-                    crop text, 
-                    date_ date, 
-                    date_text text,
-                    variety text, 
-                    rate text, 
-                    wind_speed text,
-                    wind_dir text, 
-                    other text, 
-                    table_ text)"""
-        self.db.execute_sql(sql)
-        sql = """create table harvest.manual(field text, 
-                    crop text, 
-                    date_ date,
-                    date_text text, 
-                    total_yield text, 
-                    yield text, 
-                    other text, 
-                    table_ text)"""
-        self.db.execute_sql(sql)
-        sql = """create table other.plowing_manual(field text, 
-                    date_ date, 
-                    depth text, 
-                    other text)"""
-        self.db.execute_sql(sql)
-        sql = """create table other.harrowing_manual(field text, 
-                            date_ date, 
-                            depth text, 
-                            other text)"""
-        self.db.execute_sql(sql)
-        sql = """create table soil.manual(field text, 
-                            date_ date,
-                            date_text text, 
-                            clay text,
-                            humus text, 
-                            ph text,
-                            rx text,
-                            other text,
-                            table_ text)"""
-        self.db.execute_sql(sql)
+        for sql in farm_schema.table_statements(first_year):
+            self.db.execute_sql(sql)
 
     def add_schemas(self):
         """Adds schemas to the new database"""
         if self.db is None:
             self._connect_to_db()
-        sql = """create schema plant;
-        create schema harvest;
-        create schema other;
-        create schema soil;
-        create schema weather;
-        create schema spray;
-        create schema ferti;"""
-        self.db.execute_sql(sql)
+        self.db.execute_sql(farm_schema.schemas_sql())

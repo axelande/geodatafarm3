@@ -67,7 +67,7 @@ def test_sql_query_each_harvest(gdf: GeoDataFarm):
         investigating_param = {
             'checked': True,
             'hist': False,
-            'values': "'A','B'",
+            'values': ['A', 'B'],
             htable: {
                 'ha_col': 'yield_kg__per_ha__',
                 f'harvest.{htable}': {
@@ -143,3 +143,27 @@ def test_update_layout_min_max_and_checked(gdf):
     assert 'B' in analyse.layout_dict[col_str]['checked']
     assert 'C' in analyse.layout_dict[col_str]['checked']
     assert analyse.layout_dict[col_str]['model'].rowCount() > 0
+
+
+def test_checked_parameter_returns_data(gdf: GeoDataFarm, monkeypatch):
+    """Regression: string (checkbox) parameters used to send the values with
+    embedded quotes ("'solist'") to the query, so nothing ever matched."""
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    names = [["plant", "test_field_plant_2023_04_15"], ["harvest", "test_field_harvest_2023_09_15"]]
+    analyse = Analyze(gdf, names)
+    assert analyse.check_consistency()
+    monkeypatch.setattr(analyse, "update_pic", lambda: None)
+    analyse.default_layout()
+    checked_cols = [c for c in analyse.layout_dict if analyse.layout_dict[c]['type'] == 'checked']
+    if not checked_cols:
+        pytest.skip("No text column in the test plant table")
+    col = checked_cols[0]
+    nbr = list(analyse.layout_dict.keys()).index(col)
+    analyse.cb[nbr].setChecked(True)
+    investigating_param, other_parameters, min_counts = analyse.build_query_params()
+    assert investigating_param['checked']
+    for v in investigating_param['values']:
+        assert not v.startswith("'"), v
+    result = sql_query('debug', investigating_param, other_parameters, gdf.db, 0, None)
+    assert result[0] is True, result
+    assert len(result[1][0]) > 0

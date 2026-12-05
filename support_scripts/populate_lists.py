@@ -6,6 +6,7 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QAction, QMessageBox, QApplication, QListWidgetItem
 from ..support_scripts.__init__ import TR
 from ..support_scripts.qt_data import _check_state, _item_flag
+from ..database_scripts.weather_store import STORAGE_TABLE_PATTERN
 
 
 class Populate:
@@ -151,6 +152,12 @@ class Populate:
             for name in table_names:
                 if name in ["spatial_ref_sys", "pointcloud_formats",
                                "temp_polygon", "manual", "plowing_manual", "harrowing_manual"]:
+                    continue
+                # weather.weather_<year>/irrigation_events_<year> hold every
+                # field's rows and have no per-row geometry mean_analyse can
+                # join harvest points against - only the grid
+                # (irrigation_<year>) belongs in this list.
+                if schema == 'weather' and STORAGE_TABLE_PATTERN.match(name):
                     continue
                 if self.dw.RBSpecificYear.isChecked():
                     year = self.dw.DEYear.text()

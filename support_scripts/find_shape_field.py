@@ -11,7 +11,7 @@ import contextily as ctx
 import geopandas as gpd
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 from shapely import wkt
 import pyproj
 from shapely.ops import transform
@@ -20,7 +20,9 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QMessageBox, QListWidgetItem, QApplication, QSizePolicy, QVBoxLayout, QFileDialog
 
 from ..widgets.find_shape_fields import FindShapeFieldWidget
-from .notifier import report_error
+from psycopg2 import IntegrityError
+
+from .notifier import report_error, report_info, report_warning
 from ..support_scripts.qt_data import _check_state, _item_flag
 
 class FindShapeField:
@@ -125,14 +127,16 @@ class FindShapeField:
 
             polygon = self._set_new_crs(polygon)
 
-            # If it's a MultiPolygon, pick the largest part for preview
+            # Draw every part of a MultiPolygon (each will be saved as its
+            # own field, see split_into_named_parts), largest first.
             if getattr(polygon, 'geom_type', '') == 'MultiPolygon':
-                if len(polygon.geoms) > 0:
-                    polygon = max(polygon.geoms, key=lambda g: g.area)
-
-            # Ensure we have a polygon-like geometry (fallback to convex hull)
-            if not hasattr(polygon, 'exterior'):
+                parts = sorted(polygon.geoms, key=lambda g: g.area, reverse=True)
+            elif hasattr(polygon, 'exterior'):
+                parts = [polygon]
+            else:
+                # Ensure we have a polygon-like geometry (fallback to convex hull)
                 polygon = polygon.convex_hull
+                parts = [polygon]
 
             minx, miny, maxx, maxy = polygon.bounds
 
@@ -156,10 +160,15 @@ class FindShapeField:
                 dy = maxy - miny
 
             fig, ax = plt.subplots(figsize=(12, 9))
-            x, y = polygon.exterior.xy
-            patch_collection = ax.fill(x, y, edgecolor='m', facecolor='none')
-            if patch_collection:
-                self.polygon_patch = patch_collection[0]
+            for i, part in enumerate(parts, start=1):
+                x, y = part.exterior.xy
+                patch_collection = ax.fill(x, y, edgecolor='m', facecolor='none')
+                if patch_collection and i == 1:
+                    self.polygon_patch = patch_collection[0]
+                if len(parts) > 1:
+                    c = part.representative_point()
+                    ax.text(c.x, c.y, f'({i})', color='m', fontsize=14,
+                            ha='center', va='center', fontweight='bold')
             if not self.parent.test_mode:
                 ctx.add_basemap(ax, source=ctx.providers.Esri.WorldImagery, zoom=self.zoom_level)
             padding = 0.15
@@ -215,24 +224,62 @@ class FindShapeField:
         except Exception:
             source_srid = 4326
 
-        # Build SQL to ensure polygon stored in 4326 in DB
-        if source_srid != 4326:
-            sql = ("INSERT INTO fields (field_name, polygon)"
-                   " VALUES (%s, st_transform(st_geomfromtext(%s, %s), 4326))")
-            params = (name, self.current_polygon, source_srid)
-        else:
-            sql = ("INSERT INTO fields (field_name, polygon)"
-                   " VALUES (%s, st_geomfromtext(%s, 4326))")
-            params = (name, self.current_polygon)
+        named_parts = self.split_into_named_parts(name, self.current_polygon)
+        if not named_parts:
+            if not self.parent.test_mode:
+                report_warning(self.parent.tr('The selected shape is not a polygon'))
+            return False
+
+        # fields.polygon is a 2D POLYGON column (SRID 4326): drop any Z/M
+        # values (QGIS/GPS boundary exports are often PolygonZ) and store a
+        # multi-part field as one field per part. All parts go in a single
+        # INSERT so a name clash on any of them saves none of them.
+        geom_sql = "st_force2d(st_transform(st_geomfromtext(%s, %s), 4326))"
+        sql = ("INSERT INTO fields (field_name, polygon) VALUES "
+               + ", ".join(f"(%s, {geom_sql})" for _ in named_parts))
+        params = tuple(v for part_name, part_wkt in named_parts
+                       for v in (part_name, part_wkt, source_srid))
         try:
             res = self.parent.db.execute_sql(sql, params=params, return_failure=True)
         except Exception as e:
+            res = [False, type(e), e]
+        if isinstance(res, (list, tuple)) and len(res) == 3 and res[0] is False:
             if self.parent.test_mode:
                 return False
+            if res[1] is IntegrityError:
+                report_warning(self.parent.tr('Field name already exist, please select a new name'))
             else:
-                report_error(str(e), detail=str(e))
-                return
-        _name = QApplication.translate("qadashboard", name, None)
-        item = QListWidgetItem(_name, self.parent.dock_widget.LWFields)
-        item.setFlags(item.flags() | _item_flag('ItemIsUserCheckable'))
-        item.setCheckState(_check_state('Unchecked'))
+                report_error(str(res[2]), detail=str(res[2]))
+            return False
+        for part_name, _ in named_parts:
+            _name = QApplication.translate("qadashboard", part_name, None)
+            item = QListWidgetItem(_name, self.parent.dock_widget.LWFields)
+            item.setFlags(item.flags() | _item_flag('ItemIsUserCheckable'))
+            item.setCheckState(_check_state('Unchecked'))
+        if len(named_parts) > 1 and not self.parent.test_mode:
+            report_info(self.parent.tr(
+                'The shape consisted of {n} separate parts and was saved as '
+                '{n} fields: {names}').format(
+                    n=len(named_parts),
+                    names=', '.join(n for n, _ in named_parts)))
+        return True
+
+    @staticmethod
+    def split_into_named_parts(name: str, polygon_wkt: str) -> list[tuple[str, str]]:
+        """Split a (Multi)Polygon WKT into (field name, polygon WKT) pairs.
+
+        A single polygon - or a MultiPolygon with only one part - keeps the
+        given name. A real multi-part field gets one entry per part, named
+        "<name> (1)", "<name> (2)", ... with (1) being the largest part.
+        Returns an empty list for non-polygon geometries."""
+        geom = wkt.loads(polygon_wkt)
+        if isinstance(geom, Polygon):
+            parts = [geom]
+        elif isinstance(geom, MultiPolygon):
+            parts = sorted((p for p in geom.geoms if not p.is_empty),
+                           key=lambda p: p.area, reverse=True)
+        else:
+            return []
+        if len(parts) == 1:
+            return [(name, parts[0].wkt)]
+        return [(f'{name} ({i})', p.wkt) for i, p in enumerate(parts, start=1)]

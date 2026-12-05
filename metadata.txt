@@ -11,7 +11,7 @@ name=GeoDataFarm
 qgisMinimumVersion=2.99
 qgisMaximumVersion=4.99
 description=For farmers, tracking efforts on the field, planing for next season etc.
-version=3.5.0
+version=3.6.0
 author=Axel Horteborn
 email=geodatafarm@gmail.com
 
@@ -25,6 +25,15 @@ repository=https://github.com/axelande/geodatafarm3
 
 # Uncomment the fol/lowing line and add your changelog:
 changelog=
+  Version 3.6.0 (2026-12-05)
+  - [feature] GeoDataFarm Pro is licensed per farm: one activation covers the farm on every computer and on geodatafarm.com.
+  - [feature] Weather and irrigation data are stored in three tables per year instead of one per field and year; the plugin offers to move existing data.
+  - [bug] Raindancer import: repeated imports no longer count the same run twice, and each run's own width is used.
+  - [bug] Analysis: works again with several data sets checked, with parameter names containing å/ä/ö, and with text values containing quotes; a new run replaces the diagram instead of adding another.
+  - [bug] Field import: multi-part and 3D (PolygonZ) boundaries are saved, one field per part.
+  - [bug] Names with accents or non-Latin letters get readable table and column names; existing farms keep their old names.
+  - [bug] A stale database connection is retried once instead of failing.
+  - Preparation for a web version: the calculations (crop simulation, fertility index, weather, licence, import) moved to a shared core package used by both the plugin and geodatafarm.com. The Help button opens the new help page.
   Version 3.5.0 (2026-09-12)
   - [feature] Plant-protection product search: a "Find product" button beside the spraying journal's product field looks the product up in the national register (via api.geodatafarm.com) and fills in name and registration number together. Shown only for countries the register has been imported for.
   - [feature] Hjälpredan: only offered on Swedish farms, the orchard sprayer gets its own drift-reduction field, and an entry with both spray quality and drift reduction is resolved automatically instead of rejected.

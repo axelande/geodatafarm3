@@ -7,7 +7,8 @@ from qgis.PyQt.QtWidgets import QMessageBox, QPushButton
 from qgis.core import QgsTask
 
 from ..widgets.weather_dialog import WeatherDialog
-from ..support_scripts.__init__ import check_text, TR
+from ..support_scripts.__init__ import TR
+from ..database_scripts import weather_store
 from ..support_scripts.notifier import report_warning, report_error, report_success
 from ..support_scripts.open_meteo_client import OpenMeteoClient, OpenMeteoError
 
@@ -132,18 +133,17 @@ class WeatherData:
         if location is None:
             report_warning(self.tr('Could not find the location of that field.'))
             return
-        longitude, latitude, polygon_wkt = location
-        table = check_text('{}_weather_{}'.format(field_name, date_from[:4]))
-        if (self.db.check_table_exists(table, 'weather', False)
+        longitude, latitude, _polygon_wkt = location
+        if (weather_store.weather_day_count(self.db, field_name, date_from[:4]) > 0
                 and not self._confirm_overwrite_one(field_name)):
             return
         task = QgsTask.fromFunction(
             self.tr('Fetching weather for {}').format(field_name),
-            self._fetch_one_task, table, latitude, longitude, polygon_wkt,
+            self._fetch_one_task, field_name, latitude, longitude,
             date_from, date_to, on_finished=self._on_fetch_one_finished)
         self.tsk_mngr.addTask(task)
 
-    def _fetch_one_task(self, task, table, latitude, longitude, polygon_wkt,
+    def _fetch_one_task(self, task, field_name, latitude, longitude,
                         date_from, date_to):
         """Runs in the background: only returns plain data, never touches
         Qt widgets/the message bar (see the class docstring)."""
@@ -155,9 +155,10 @@ class WeatherData:
         if not daily:
             return {'ok': False, 'error': 'no_data'}
         task.setProgress(60)
-        self._store(table, daily, polygon_wkt)
+        self._store(field_name, daily)
         task.setProgress(100)
-        return {'ok': True, 'table': table, 'n': len(daily)}
+        return {'ok': True, 'table': weather_store.WEATHER_TABLE.format(
+            year=date_from[:4]), 'n': len(daily)}
 
     def _on_fetch_one_finished(self, exception, result):
         """Runs back on the UI thread once :meth:`_fetch_one_task` completes."""
@@ -194,11 +195,8 @@ class WeatherData:
             return
         year = date_from[:4]
         fields = [(name, float(lon), float(lat)) for name, lon, lat, _wkt in rows]
-        polygons = {name: wkt for name, _lon, _lat, wkt in rows}
-        tables = {name: check_text('{}_weather_{}'.format(name, year))
-                 for name, _lon, _lat in fields}
         existing = [name for name, _lon, _lat in fields
-                   if self.db.check_table_exists(tables[name], 'weather', False)]
+                   if weather_store.weather_day_count(self.db, name, year) > 0]
         mode = 'overwrite'
         if existing:
             mode = self._confirm_overwrite_many(existing)
@@ -207,11 +205,11 @@ class WeatherData:
         clusters = self._cluster_by_location(fields)
         task = QgsTask.fromFunction(
             self.tr('Fetching weather for {} field(s)').format(len(fields)),
-            self._fetch_all_fields_task, clusters, tables, polygons, existing,
+            self._fetch_all_fields_task, clusters, existing,
             mode, date_from, date_to, on_finished=self._on_fetch_all_fields_finished)
         self.tsk_mngr.addTask(task)
 
-    def _fetch_all_fields_task(self, task, clusters, tables, polygons, existing,
+    def _fetch_all_fields_task(self, task, clusters, existing,
                                mode, date_from, date_to):
         """Runs in the background: only returns plain data, never touches Qt
         widgets/the message bar (see the class docstring)."""
@@ -238,7 +236,7 @@ class WeatherData:
                 return {'ok': False, 'error': 'no_data'}
             calls_made += 1
             for name, _lon, _lat in targets:
-                self._store(tables[name], daily, polygons[name])
+                self._store(name, daily)
                 fetched_fields += 1
                 processed += 1
                 task.setProgress(processed / total_fields * 100)
@@ -348,33 +346,11 @@ class WeatherData:
                 clusters.append([field])
         return clusters
 
-    def _store(self, table, daily, polygon_wkt):
-        """(Re)creates ``weather.{table}`` and inserts one row per day of
-        ``daily`` (the ``list[dict]`` shape returned by
-        ``OpenMeteoClient.daily_weather``).
-
-        The field polygon is stored on every row (denormalised, matching how
-        other schemas such as ``plant``/``spray`` already store the field
-        reference per row) so the existing spatial ``st_extent`` handling in
-        ``database_scripts/mean_analyse.py`` works unchanged if this table is
-        ever selected there.
+    def _store(self, field_name, daily):
+        """Stores ``daily`` (the ``list[dict]`` shape returned by
+        ``OpenMeteoClient.daily_weather``) for ``field_name`` in
+        ``weather.weather_<year>`` - one table per year shared by every
+        field, see database_scripts/weather_store.py. Days already on file
+        for the field are overwritten; other fields and days are untouched.
         """
-        tbl_id = pgsql.Identifier(table)
-        self.db.execute_sql(
-            pgsql.SQL("DROP TABLE IF EXISTS weather.{tbl}").format(tbl=tbl_id))
-        self.db.execute_sql(
-            pgsql.SQL(
-                "CREATE TABLE weather.{tbl} (row_id serial PRIMARY KEY,"
-                " date_ date, precipitation_mm double precision,"
-                " temp_mean_c double precision, et0_mm double precision,"
-                " polygon geometry, source text)"
-            ).format(tbl=tbl_id))
-        insert = pgsql.SQL(
-            "INSERT INTO weather.{tbl}"
-            " (date_, precipitation_mm, temp_mean_c, et0_mm, polygon, source)"
-            " VALUES (%s, %s, %s, %s, st_geomfromtext(%s, 4326), %s)"
-        ).format(tbl=tbl_id)
-        for day in daily:
-            self.db.execute_sql(insert, params=(
-                day['date'], day['precipitation_mm'], day['temp_mean_c'],
-                day['et0_mm'], polygon_wkt, 'open-meteo'))
+        weather_store.store_daily_weather(self.db, field_name, daily)

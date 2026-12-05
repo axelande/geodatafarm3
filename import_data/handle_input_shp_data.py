@@ -433,9 +433,6 @@ class InputShpHandler:
         if task != 'debug':
             task.setProgress(25)
         if not failure:
-            cols = []
-            for key in self.col_names:
-                cols.append(key.encode('ascii').decode('utf-8'))
             if 'simple_date' in date_dict.keys():
                 data_dict['date_'] = []
                 for i in range(len(data_dict['field_row_id'])):

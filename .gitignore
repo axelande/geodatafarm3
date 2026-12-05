@@ -69,3 +69,8 @@ homepage/
 support_scripts/pyagriculture/meta_data/*.xml
 !support_scripts/pyagriculture/meta_data/*.xml.template
 iso_standarder/*
+paper/*
+
+# Python build output (pip install -e core)
+*.egg-info/
+__pycache__/

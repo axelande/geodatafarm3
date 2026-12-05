@@ -57,7 +57,7 @@ class ConvertToAreas:
         self.IIHD.show()
         self.IIHD.PBAddInputFile.clicked.connect(self.open_input_file)
         self.IIHD.PBSave.clicked.connect(self.run_import_step1)
-        self.IIHD.PBHelp.clicked.connect(lambda: webbrowser.open('http://www.geodatafarm.com/combiner_harvest/'))
+        self.IIHD.PBHelp.clicked.connect(lambda: webbrowser.open('https://www.geodatafarm.com/combiner_harvest/'))
         self.IIHD.RBComma.clicked.connect(self.change_sep)
         self.IIHD.RBSemi.clicked.connect(self.change_sep)
         self.IIHD.RBTab.clicked.connect(self.change_sep)

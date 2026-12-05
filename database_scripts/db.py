@@ -515,8 +515,12 @@ class DB:
                 continue
             ind += 1
             parameter_to_eval[ind] = {}
-            parameter_to_eval[ind]['tbl_name'] = table.encode("ascii").decode('utf-8')
-            parameter_to_eval[ind]['index_name'] = index_name.encode("ascii").decode('utf-8')
+            # Plain str: an index keeps the name it was created with, so a
+            # table renamed or merged from one named with å/ä/ö can carry
+            # non-ASCII index names even though the table name itself is
+            # ASCII - the old .encode("ascii") crashed the analysis on those.
+            parameter_to_eval[ind]['tbl_name'] = table
+            parameter_to_eval[ind]['index_name'] = index_name
             parameter_to_eval[ind]['index_col'] = index_col
             parameter_to_eval[ind]['schema'] = schema
         return parameter_to_eval
