@@ -24,3 +24,31 @@ def test_add_field(gdf: GeoDataFarm, name, coord_input):
     gdf.add_field.field.commitChanges() # Save changes
     save_suc = gdf.add_field.save()
     assert save_suc
+
+
+def _combo_items(box):
+    return [box.itemText(i) for i in range(box.count())]
+
+
+def test_archive_and_bring_back_a_field(gdf: GeoDataFarm):
+    """An archived field leaves the field lists but keeps its row; it comes
+    back from "Archived fields" (core/field_archive.py, shared with the web)."""
+    from ..support_scripts.qt_data import _check_state
+    name = 'test_field'
+    gdf.populate.reload_fields()
+    lw = gdf.dock_widget.LWFields
+    items = [lw.item(i) for i in range(lw.count()) if lw.item(i).text() == name]
+    if not items:
+        pytest.skip('test_field is not on the test farm')
+    try:
+        items[0].setCheckState(_check_state('Checked'))
+        assert gdf.add_field.archive_fields() == [name]
+        assert name not in _combo_items(gdf.dock_widget.CBPField)
+        assert name not in [lw.item(i).text() for i in range(lw.count())]
+        assert gdf.db.execute_and_return(
+            "SELECT 1 FROM fields WHERE field_name = %s", params=(name,))   # still there
+        assert gdf.add_field.show_archived(name) == name
+        assert name in _combo_items(gdf.dock_widget.CBPField)
+    finally:
+        gdf.db.execute_sql("DELETE FROM public.archived_fields WHERE field_name = %s",
+                           params=(name,))

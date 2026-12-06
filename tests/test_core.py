@@ -233,3 +233,52 @@ def test_licence_check_tolerates_a_clock_slightly_behind_the_server(monkeypatch)
     assert farm_license.check(object(), _Offline(), now=now) == (True, '')
     stamp['value'] = now + timedelta(days=30)
     assert farm_license.check(object(), _Offline(), now=now) == (False, '')
+
+
+class _ArchiveDB:
+    """A runner over an in-memory archived_fields table."""
+
+    def __init__(self, exists=False):
+        self.exists, self.names, self.created = exists, [], False
+
+    def rows(self, sql, params=None):
+        if 'to_regclass' in sql:
+            return [('public.archived_fields' if self.exists else None,)]
+        return [(n,) for n in self.names]
+
+    def run(self, sql, params=None):
+        if sql.startswith('CREATE TABLE'):
+            self.exists = self.created = True
+        elif sql.startswith('INSERT') and params[0] not in self.names:
+            self.names.append(params[0])
+        elif sql.startswith('DELETE'):
+            self.names = [n for n in self.names if n != params[0]]
+        elif sql.startswith('UPDATE'):
+            self.names = [params[0] if n == params[1] else n for n in self.names]
+
+
+def test_field_archive_reads_without_creating_the_table():
+    from ..core import field_archive
+    db = _ArchiveDB()
+    assert field_archive.archived(db) == set() and not db.created
+    field_archive.restore(db, 'North')                    # nothing to do, nothing created
+    assert not db.created
+    field_archive.archive(db, 'North', 'anna')
+    field_archive.archive(db, 'North', 'anna')            # twice: still one row
+    assert db.created and field_archive.archived(db) == {'North'}
+    field_archive.rename(db, 'North', 'North 2')
+    assert field_archive.archived(db) == {'North 2'}
+    assert field_archive.active(['East', 'North 2', 'West'], {'North 2'}) == ['East', 'West']
+    field_archive.restore(db, 'North 2')
+    assert field_archive.archived(db) == set()
+
+
+def test_crop_models_know_swedish_crop_names():
+    from ..core import crop_models as cm
+    assert cm.get_crop_model('Potatis mat') is cm.CROP_MODELS['potato']
+    assert cm.get_crop_model('Höstvete, bröd') is cm.CROP_MODELS['wheat']
+    assert cm.get_crop_model('Vårkorn, malt') is cm.CROP_MODELS['barley']
+    assert cm.get_crop_model('Höstkorn') is cm.CROP_MODELS['barley']
+    assert cm.get_crop_model('Råg') is cm.CROP_MODELS['rye']
+    assert cm.get_crop_model('Havre') is cm.CROP_MODELS['oats']
+    assert cm.get_crop_model('Sockerbetor') is cm.DEFAULT_CROP_MODEL

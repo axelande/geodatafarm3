@@ -464,7 +464,13 @@ def cmd_import(args):
             variety = r['product']
             date_ = r['date']
             field = db_field
-            crop = r['crop']
+            # The plan's heading is "<crop> , <variety>" (e.g. "Höstraps , DK
+            # Expansion"): the crop alone goes in crop, the variety first in
+            # other - ferti.manual's variety column is the product.
+            crop, _sep, crop_variety = r['crop'].partition(' , ')
+            crop, crop_variety = crop.strip(), crop_variety.strip()
+            if crop_variety:
+                other = f"Sort: {crop_variety}; {other}"
             table_ = f"pdf_import_{r['year']}"
 
             any_nutrient = False

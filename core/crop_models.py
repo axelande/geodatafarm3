@@ -607,9 +607,21 @@ DEFAULT_CROP_MODEL = CropModel(
 )
 
 
+# Swedish crop names (as farms and Jordbruksverket's fertilizing plans write
+# them: "Potatis mat", "Höstvete, bröd", "Vårkorn, malt" ...) -> the model.
+SWEDISH_NAMES = {
+    'potatis': 'potato',
+    'vete': 'wheat',
+    'korn': 'barley',
+    'råg': 'rye',
+    'havre': 'oats',
+}
+
+
 def get_crop_model(crop_name):
     """Looks up a :class:`CropModel` by name, falling back to a substring
-    match (e.g. "Potato - Bintje" -> potato) and then to
+    match (e.g. "Potato - Bintje" -> potato), then to the Swedish names
+    (e.g. "Höstvete, bröd" -> wheat) and then to
     :data:`DEFAULT_CROP_MODEL` for anything unrecognised."""
     if not crop_name:
         return DEFAULT_CROP_MODEL
@@ -619,4 +631,7 @@ def get_crop_model(crop_name):
     for name, model in CROP_MODELS.items():
         if name in key:
             return model
+    for name, model_key in SWEDISH_NAMES.items():
+        if name in key:
+            return CROP_MODELS[model_key]
     return DEFAULT_CROP_MODEL

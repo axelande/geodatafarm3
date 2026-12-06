@@ -29,9 +29,9 @@ def test_class_boundaries_must_be_ordered():
     with pytest.raises(ValueError):
         classify_index([10], [60, 40])
 
-def test_the_page_needs_a_pro_licence():
-    """The fertility index is Pro: without the farm's licence nothing is
-    calculated (the crop simulation's is_licensed is the gate)."""
+def test_the_page_needs_no_pro_licence():
+    """The fertility index is open to every farm: it calculates without a
+    licence (there is no crop simulation tab to ask)."""
     from types import SimpleNamespace
 
     from ..widgets.fertility_index_page import FertilityIndexPage
@@ -40,14 +40,7 @@ def test_the_page_needs_a_pro_licence():
         def execute_and_return(self, *args, **kwargs):
             return []
 
-    licensed = {'value': False}
-    parent = SimpleNamespace(
-        db=_DB(),
-        crop_simulation=SimpleNamespace(is_licensed=lambda: licensed['value']))
-    page = FertilityIndexPage(parent)
+    page = FertilityIndexPage(SimpleNamespace(db=_DB()))
     page.calculate_index()
-    assert 'Pro feature' in page.status.text()
-    assert page.result is None
-    licensed['value'] = True
-    page.calculate_index()
-    assert 'Pro feature' not in page.status.text()
+    assert 'Pro' not in page.status.text()
+    assert page.status.text()          # it got as far as checking the input

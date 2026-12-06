@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     import qgis.core.additions.qgstaskwrapper
 from qgis.core import QgsProject, QgsVectorLayer, QgsTask
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import QMessageBox, QListWidgetItem, QApplication
+from qgis.PyQt.QtWidgets import QMessageBox, QListWidgetItem, QApplication, QInputDialog
 from psycopg2 import IntegrityError, sql as pgsql
 
 # Qt5/Qt6 compat: ensure the unscoped Yes/No aliases exist as attributes
@@ -17,7 +17,11 @@ if not hasattr(QMessageBox, 'Yes'):
 from ..widgets.add_field import AddFieldFileDialog
 from .notifier import report_warning, report_error, report_info
 from ..support_scripts.create_layer import set_label, add_background, set_zoom
-from ..support_scripts.__init__ import TR
+from ..support_scripts.__init__ import TR, PluginRunner
+try:
+    from ..core import field_archive
+except ImportError:  # imported as a top-level package (tests, tools)
+    from core import field_archive
 from ..support_scripts.qt_data import _check_state, _item_flag
 import traceback
 import time
@@ -111,6 +115,59 @@ class AddField:
         self.parent.dock_widget.PBAddField.clicked.connect(self.run)
         self.parent.dock_widget.PBRemoveField.clicked.connect(self.remove_field)
         self.parent.dock_widget.PBViewFields.clicked.connect(self.view_fields)
+        self.parent.dock_widget.PBArchiveField.clicked.connect(self.archive_fields)
+        self.parent.dock_widget.PBArchivedFields.clicked.connect(self.show_archived)
+
+    def _checked_fields(self: Self) -> list:
+        lw = self.parent.dock_widget.LWFields
+        return [lw.item(i).text() for i in range(lw.count())
+                if lw.item(i).checkState() == _check_state('Checked')]
+
+    def archive_fields(self: Self) -> list:
+        """Archives the ticked fields: fields no longer farmed keep their
+        journal and data sets but leave the field lists (and the web site's
+        map and crop rotation) - core/field_archive.py. Returns the names
+        archived."""
+        names = self._checked_fields()
+        if not names:
+            if not self.parent.test_mode:
+                report_warning(self.tr('Tick the fields to archive in the list.'))
+            return []
+        if not self.parent.test_mode:
+            res = QMessageBox.question(
+                None, self.tr('Question'),
+                self.tr('Archive {names}? Their data stays, and they can be brought '
+                        'back under "Archived fields".').format(names=', '.join(names)),
+                QMessageBox.Yes, QMessageBox.No)
+            if res == QMessageBox.No:
+                return []
+        runner = PluginRunner(self.db)
+        for name in names:
+            field_archive.archive(runner, name, getattr(self.db, 'dbuser', '') or '')
+        self.parent.populate.reload_fields()
+        return names
+
+    def show_archived(self: Self, name: str = None) -> str:
+        """Lists the archived fields and brings the chosen one back to the
+        field lists. ``name`` skips the dialog (tests). Returns the name
+        restored, or ''."""
+        runner = PluginRunner(self.db)
+        archived = sorted(field_archive.archived(runner), key=str.casefold)
+        if name is None:
+            if not archived:
+                QMessageBox.information(None, self.tr('Archived fields'),
+                                        self.tr('No field is archived.'))
+                return ''
+            name, ok = QInputDialog.getItem(
+                None, self.tr('Archived fields'),
+                self.tr('Bring a field back to the field lists:'), archived, 0, False)
+            if not ok:
+                return ''
+        if name not in archived:
+            return ''
+        field_archive.restore(runner, name)
+        self.parent.populate.reload_fields()
+        return name
 
     def clicked_define_field(self: Self, ignore_name: bool=True) -> None:
         """Creates an empty polygon that's define a field"""

@@ -47,7 +47,7 @@ class FertilityIndexPage(QWidget):
         self.create_isoxml.clicked.connect(
             lambda: self.open_guide('iso'))
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel('<h2>Fertility index (Pro)</h2>'))
+        layout.addWidget(QLabel('<h2>Fertility index</h2>'))
         layout.addWidget(QLabel('Combine yield and soil data into adjustable field zones.'))
         layout.addLayout(form)
         layout.addWidget(self.calculate)
@@ -113,18 +113,8 @@ class FertilityIndexPage(QWidget):
         for label, source in self._numeric_sources('soil', field_name):
             self.soil.addItem(label, source)
 
-    def _licensed(self):
-        """The fertility index is a Pro feature - the same per-farm
-        licence as the crop simulation (its tab holds the key)."""
-        simulation = getattr(self.parent, 'crop_simulation', None)
-        return simulation is not None and simulation.is_licensed()
-
     def calculate_index(self):
-        if not self._licensed():
-            self.status.setText(
-                'The fertility index is a Pro feature. Activate a licence key '
-                'on the Crop simulation tab first.')
-            return
+        # Open to every farm - no Pro licence needed.
         try:
             count = self.classes.value()
             boundaries = [float(value.strip()) for value in self.boundaries.text().split(',')

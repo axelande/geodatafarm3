@@ -4,7 +4,11 @@ if TYPE_CHECKING:
 from qgis.core import QgsProject, QgsVectorLayer, QgsApplication
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QAction, QMessageBox, QApplication, QListWidgetItem
-from ..support_scripts.__init__ import TR
+from ..support_scripts.__init__ import TR, PluginRunner
+try:
+    from ..core import field_archive
+except ImportError:  # imported as a top-level package (tests, tools)
+    from core import field_archive
 from ..support_scripts.qt_data import _check_state, _item_flag
 from ..database_scripts.weather_store import STORAGE_TABLE_PATTERN
 
@@ -77,7 +81,9 @@ class Populate:
             if getattr(self.dw, 'crop_simulation_page', None) is not None:
                 cmd_box.append(self.dw.crop_simulation_page.CBField)
                 cmd_box.append(self.dw.crop_simulation_page.CBInventoryField)
-            fields = self.db.get_distinct('fields', 'field_name', 'public')
+            archived = self.archived_fields()
+            fields = [f for f in self.db.get_distinct('fields', 'field_name', 'public')
+                      if f[0] not in archived]
             lw = self.dw.LWFields
             lw.clear()
             for box in cmd_box:
@@ -90,9 +96,13 @@ class Populate:
         else:
             cmd_box = [cmd_box]
         fields_ = self.db.execute_and_return("select field_name from fields order by field_name")
+        # Archived fields (no longer farmed) keep their data but aren't
+        # offered for new work - core/field_archive.py, shared with the web.
+        archived = self.archived_fields()
         fields = []
         for field in fields_:
-            fields.append(field[0])
+            if field[0] not in archived:
+                fields.append(field[0])
         for i, lw in enumerate(cmd_box):
             if len(self.fields) > 1:
                 lw.clear()
@@ -101,6 +111,13 @@ class Populate:
                 lw.addItem(str(name))
         self.fields = [self.tr('--- Select field ---')]
         self.fields.extend(fields)
+
+    def archived_fields(self: Self) -> set:
+        """The names of the farm's archived fields."""
+        try:
+            return field_archive.archived(PluginRunner(self.db))
+        except Exception:  # an old farm or a connection hiccup: show every field
+            return set()
 
     def reload_crops(self: Self, cmd_box: "PyQt5.QtWidgets.QComboBox|None|None"=None) -> None:
         """Reloads all crops comboBoxes in the GeoDataFarm widget
