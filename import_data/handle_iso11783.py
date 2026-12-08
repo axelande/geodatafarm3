@@ -17,6 +17,7 @@ from ..support_scripts.qt_data import (_check_state, _enum_select_rows, _file_di
 from ..support_scripts.create_layer import CreateLayer, add_background
 from ..support_scripts.radio_box import RadioComboBox
 from ..support_scripts.pyagriculture.agriculture import PyAgriculture
+from ..core import dataset_import
 from ..widgets.import_xml_bin import ImportXmlBin
 from ..support_scripts.notifier import report_warning
 
@@ -151,21 +152,17 @@ class Iso11783:
                 task_names[task_nr] = []
                 continue
             fields = []
-            if len(data_set) < 100:
-                divider = len(data_set)
-            else:
-                divider = 10
-            union_parts = []
-            union_params = []
-            for index, row in data_set.iloc[::int(len(data_set)/divider)].iterrows():
-                union_parts.append(pgsql.SQL(
-                    "SELECT field_name FROM fields"
-                    " WHERE st_intersects(polygon, st_geomfromtext(%s, 4326))"))
-                union_params.append(f"POINT({row['longitude']} {row['latitude']})")
-            query = (pgsql.SQL("WITH start_sel AS (")
-                     + pgsql.SQL(" UNION ").join(union_parts)
-                     + pgsql.SQL(") SELECT field_name FROM start_sel GROUP BY field_name"))
-            fields_ = self.db.execute_and_return(query, params=tuple(union_params))
+            # Only points where the machine worked (a yield above 0 ...), and
+            # only fields with a real share of them - a combine crossing a
+            # field on its way does not make it a field of the task. The same
+            # rules as the web import (core/dataset_import.py).
+            points = dataset_import.sample_points(
+                dataset_import.working_rows(data_set, self.data_type),
+                dataset_import.SHARE_SAMPLE_POINTS)
+            rows = self.db.execute_and_return(dataset_import.FIELD_POINTS_SQL,
+                                              params={'points': points}) if points else []
+            fields_ = [(name,) for name, _share in dataset_import.covered_fields(
+                rows if isinstance(rows, list) else [], len(points))]
             if len(fields_) == 0 and not self.parent.test_mode:
                 task_name = data_set.attrs.get('task_name', f'Task {task_nr}')
                 report_warning(self.tr(
@@ -427,71 +424,16 @@ class Iso11783:
         new_unit = self.IXB.TWColumnNames.cellWidget(index, 4).currentText()
         if org_item == new_unit:
             return
-        new_value = None
-        if org_item == 'ft':
-            if new_unit == 'in':
-                new_value = 12
-            if new_unit == 'cm':
-                new_value = 30.48
-            if new_unit == 'm':
-                new_value = 0.3048
-        if org_item == 'in':
-            if new_unit == 'in':
-                new_value = 1 / 12
-            if new_unit == 'cm':
-                new_value = 2.54
-            if new_unit == 'm':
-                new_value = 0.0254
-        if org_item == 'lb/bu':
-            if new_unit == 'kg/m3':
-                new_value = 12.87
-        if org_item == 'lb/h':
-            if new_unit =='kg/h':
-                new_value = 0.453592
-        if org_item == 'ac/h':
-            if new_unit == 'ha/h':
-                new_value = 0.404686
-        if new_unit == 'kg/ha':
-            if org_item == 'bu/ac':
-                new_value = 67
-            if org_item == 'lb/ac':
-                new_value = 1.12085
-        if org_item == 'gal/h':
-            if new_unit == 'l/h':
-                new_value = 3.7854
-        if new_unit == 'C':
-            new_value = 'C'
-        if new_unit == 'F':
-            new_value = 'F'
-        if new_value is not None:
+        # The factor (or 'C'/'F') from the table shared with the web import.
+        new_value = dataset_import.scale_factor(org_item, new_unit)
+        if new_value != 1:
             self.IXB.TWColumnNames.item(index, 5).setText(str(new_value))
 
     @staticmethod
     def get_units_option(org_unit: str) -> RadioComboBox:
         unit_col = RadioComboBox()
-        unit_col.addItem(org_unit)
-        if org_unit == 'C':
-            unit_col.addItem('F')
-        if org_unit == 'F':
-            unit_col.addItem('C')
-        if org_unit == 'ft':
-            unit_col.addItem('in')
-            unit_col.addItem('cm')
-            unit_col.addItem('m')
-        if org_unit == 'in':
-            unit_col.addItem('ft')
-            unit_col.addItem('cm')
-            unit_col.addItem('m')
-        if org_unit == 'lb/bu':
-            unit_col.addItem('kg/m3')
-        if org_unit == 'lb/h':
-            unit_col.addItem('kg/h')
-        if org_unit == 'ac/h':
-            unit_col.addItem('ha/h')
-        if org_unit in ['bu/ac', 'lb/ac']:
-            unit_col.addItem('kg/ha')
-        if org_unit == 'gal/h':
-            unit_col.addItem('l/h')
+        for unit in dataset_import.unit_options(org_unit):
+            unit_col.addItem(unit)
         return unit_col
 
     @staticmethod

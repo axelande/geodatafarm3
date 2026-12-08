@@ -1,22 +1,18 @@
-"""Client for the Hjälpredan lookup on api.geodatafarm.com.
+"""Client for the Hjälpredan lookup on www.geodatafarm.com/api/.
 
 The spraying journal's ``adapted_buffer_m`` is the one number on
 Jordbruksverket's form whose row says "använd hjälpredan"
 (:mod:`support_scripts.journal_fields`). The tables behind it are
 Kemikalieinspektionen's, and they were transcribed cell by cell into the
-GeoDataFarm API (``geodatafarm_mobile/api``, module ``hjalpredan``) - so
-this plugin calls that rather than carrying a second copy. Two
+GeoDataFarm web site (``geodatafarm_web``, ``apps/pesticides/hjalpredan.py``)
+- so this plugin calls that rather than carrying a second copy. Two
 transcriptions of 1062 cells diverge sooner or later, and the one number
 they must never disagree about is a compliance number: the plugin and
-the phone app have to give an inspector the same answer.
+the web site's spraying journal have to give an inspector the same answer.
 
 The endpoints take no session. Nothing about a farm goes in or comes out
 - the inputs are a temperature, a wind speed and a few equipment
 settings, and the answer is published in a booklet anyone can download.
-That is also what makes this reachable from here at all: the plugin
-stores only the *hash* of the farm password (see
-database_scripts/create_new_farm.py), which is the one thing
-``/api/login`` cannot accept, because it hashes what it is given.
 
 Nothing here raises on a network failure. The Hjälpredan is a
 convenience on top of a field the user can always fill in by hand, and a
@@ -33,7 +29,8 @@ from .__init__ import TR
 
 __author__ = 'Axel Horteborn'
 
-BASE_URL = 'https://api.geodatafarm.com/api/hjalpredan'
+# The web site since 2026-12 (the same paths as the old api.geodatafarm.com).
+BASE_URL = 'https://www.geodatafarm.com/api/hjalpredan'
 # Short: this sits behind a button the user pressed and is waiting on. A
 # slow answer is worse than no answer, because the field is typeable.
 TIMEOUT_S = 15

@@ -142,7 +142,9 @@ QListWidget#navSidebar::item:hover:!selected { background: #3a6240; }</string>
         </property>
         <widget class="QWidget" name="tab_4">
          <attribute name="title"><string>Farm Setup</string></attribute>
-         <layout class="QVBoxLayout" name="farmLayout"><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>16</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>16</number></property><property name="spacing"><number>12</number></property>
+         <layout class="QVBoxLayout" name="farmOuter"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+          <item><widget class="QScrollArea" name="farmScroll"><property name="widgetResizable"><bool>true</bool></property><property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+           <widget class="QWidget" name="farmContents"><layout class="QVBoxLayout" name="farmLayout"><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>16</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>16</number></property><property name="spacing"><number>12</number></property>
           <item><layout class="QHBoxLayout" name="farmHeaderRow"><item><widget class="QLabel" name="LFarmName">
             <property name="styleSheet"><string notr="true">font-size: 17px; font-weight: 700;</string></property>
             <property name="text"><string>No farm database created</string></property>
@@ -188,10 +190,37 @@ QListWidget#navSidebar::item:hover:!selected { background: #3a6240; }</string>
                <set>Qt::LinksAccessibleByMouse|Qt::TextSelectableByMouse</set>
               </property>
              </widget></item>
+          <item><widget class="QLabel" name="LWebNotice">
+              <property name="maximumSize">
+               <size>
+                <width>700</width>
+                <height>16777215</height>
+               </size>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">QLabel { background-color: rgba(76, 140, 60, 30); border: 1px solid rgba(76, 140, 60, 140); border-radius: 4px; padding: 6px; }</string>
+              </property>
+              <property name="text">
+               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;New: GeoDataFarm on the web, no QGIS needed!&lt;/b&gt;&lt;br/&gt;Your farm can now also be used in any web browser, on a computer or a phone, at &lt;a href="https://geodatafarm.com"&gt;geodatafarm.com&lt;/a&gt;. It works with the same farm database as this plugin, so what you add in one place shows up in the other.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::RichText</enum>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+              <property name="openExternalLinks">
+               <bool>true</bool>
+              </property>
+              <property name="textInteractionFlags">
+               <set>Qt::LinksAccessibleByMouse|Qt::TextSelectableByMouse</set>
+              </property>
+             </widget></item>
           <item><layout class="QHBoxLayout" name="farmColumns"><property name="spacing"><number>20</number></property>
            <item><layout class="QVBoxLayout" name="fieldsCol"><item><widget class="QLabel" name="Label3"><property name="styleSheet"><string notr="true">font-weight: 600;</string></property><property name="text"><string>Your fields:</string></property></widget></item><item><widget class="QListWidget" name="LWFields"><property name="minimumSize"><size><width>0</width><height>200</height></size></property></widget></item><item><widget class="QPushButton" name="PBAddField"><property name="text"><string>Add field manually</string></property></widget></item><item><widget class="QPushButton" name="PBAddShapeField"><property name="text"><string>Add fields from a shape file</string></property></widget></item><item><widget class="QPushButton" name="PBAddIsoField"><property name="text"><string>Add fields from ISO-XML task data</string></property></widget></item><item><widget class="QPushButton" name="PBViewFields"><property name="text"><string>View fields</string></property></widget></item><item><widget class="QPushButton" name="PBRemoveField"><property name="text"><string>Remove field</string></property></widget></item><item><widget class="QPushButton" name="PBArchiveField"><property name="toolTip"><string>Fields no longer farmed: their data stays, but they are left out of the field lists.</string></property><property name="text"><string>Archive field</string></property></widget></item><item><widget class="QPushButton" name="PBArchivedFields"><property name="text"><string>Archived fields...</string></property></widget></item></layout></item>
            <item><layout class="QVBoxLayout" name="cropsCol"><item><widget class="QLabel" name="Label3_2"><property name="styleSheet"><string notr="true">font-weight: 600;</string></property><property name="text"><string>Your crops:</string></property></widget></item><item><widget class="QListWidget" name="LWCrops"><property name="minimumSize"><size><width>0</width><height>200</height></size></property></widget></item><item><layout class="QHBoxLayout" name="addCropRow"><item><widget class="QLineEdit" name="LECropName"><property name="placeholderText"><string>New crop name…</string></property></widget></item><item><widget class="QPushButton" name="PBAddCrop"><property name="text"><string>Add crop</string></property></widget></item></layout></item><item><widget class="QPushButton" name="PBRemoveCrop"><property name="text"><string>Remove crop</string></property></widget></item><item><spacer name="cropsColSp"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item></layout></item>
           </layout></item>
+         </layout></widget></widget></item>
          </layout>
         </widget>
         <widget class="QWidget" name="tabAddData">

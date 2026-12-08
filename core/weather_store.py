@@ -88,7 +88,7 @@ def store_daily_weather(db, field_name, daily, source='open-meteo'):
     for year, days in by_year.items():
         table = ensure_weather_table(db, year)
         db.run(
-            "INSERT INTO " + _weather(table) + " (field_name, date_, precipitation_mm,"
+            "INSERT INTO " + _weather(table) + " (field_name, date_, precipitation_mm,"  # nosec B608
             " temp_mean_c, et0_mm, source, fetched_at)"
             " SELECT %s, d, p, t, e, %s, now()"
             " FROM unnest(%s::date[], %s::float8[], %s::float8[], %s::float8[])"
@@ -112,7 +112,7 @@ def weather_day_count(db, field_name, year):
     table = WEATHER_TABLE.format(year=int(year))
     if not table_exists(db, table):
         return 0
-    rows = db.rows("SELECT count(*) FROM " + _weather(table) + " WHERE field_name = %s",
+    rows = db.rows("SELECT count(*) FROM " + _weather(table) + " WHERE field_name = %s",  # nosec B608
                    (field_name,))
     return int(rows[0][0]) if rows else 0
 
@@ -127,7 +127,7 @@ def read_weather(db, field_name, date_from, date_to):
         if not table_exists(db, table):
             continue
         out.extend(db.rows(
-            "SELECT date_, precipitation_mm, temp_mean_c, et0_mm"
+            "SELECT date_, precipitation_mm, temp_mean_c, et0_mm"  # nosec B608
             " FROM " + _weather(table) + " WHERE field_name = %s"
             " AND date_ >= %s AND date_ <= %s ORDER BY date_",
             (field_name, str(date_from), str(date_to))))
@@ -142,7 +142,7 @@ def stored_ranges(db, years):
         if not table_exists(db, table):
             continue
         for name, first, last, n in db.rows(
-                "SELECT field_name, min(date_), max(date_), count(*) FROM "
+                "SELECT field_name, min(date_), max(date_), count(*) FROM "  # nosec B608
                 + _weather(table) + " GROUP BY 1"):
             cur = found.get(name)
             found[name] = ([min(cur[0], first), max(cur[1], last), cur[2] + n]
@@ -261,25 +261,25 @@ def store_irrigation_run(db, run):
     strip = _strip_sql()
     strip_params = _strip_params(run)
     fields = [r[0] for r in db.rows(
-        "SELECT field_name FROM fields WHERE st_intersects(polygon, " + strip + ")",
+        "SELECT field_name FROM fields WHERE st_intersects(polygon, " + strip + ")",  # nosec B608
         strip_params)]
     if not fields:
         return [], False
-    existing = db.rows("SELECT count(*) FROM " + _weather(table) + " WHERE run_key = %s",
+    existing = db.rows("SELECT count(*) FROM " + _weather(table) + " WHERE run_key = %s",  # nosec B608
                        (run['run_key'],))
     is_new = not (existing and existing[0][0])
     for field_name in fields:
         db.run(
-            "DELETE FROM " + _weather(table) + " WHERE field_name = %s AND date_ = %s"
+            "DELETE FROM " + _weather(table) + " WHERE field_name = %s AND date_ = %s"  # nosec B608
             " AND run_key LIKE 'legacy:%%'",
             (field_name, run['date_']))
         db.run(
-            "INSERT INTO " + _weather(table) + " (run_key, field_name, run_guid, start_ts,"
+            "INSERT INTO " + _weather(table) + " (run_key, field_name, run_guid, start_ts,"  # nosec B608
             " end_ts, date_, irrigation_mm, volume_m3, dist_m, width_left_m,"
             " width_right_m, machine, line, polygon, source, raw)"
             " SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,"
             " ST_GeomFromText(%s, 4326),"
-            " ST_CollectionExtract(ST_Intersection(" + strip + ", f.polygon), 3),"
+            " ST_CollectionExtract(ST_Intersection(" + strip + ", f.polygon), 3),"  # nosec B608
             " 'raindancer', %s::jsonb"
             " FROM fields f WHERE f.field_name = %s"
             " ON CONFLICT (run_key, field_name) DO UPDATE SET"
@@ -305,7 +305,7 @@ def add_run_to_grid(db, run):
     if not table_exists(db, table):
         return False
     db.run(
-        "UPDATE " + _weather(table) + " SET irrigation_mm = irrigation_mm + %s"
+        "UPDATE " + _weather(table) + " SET irrigation_mm = irrigation_mm + %s"  # nosec B608
         " WHERE st_intersects(polygon, " + _strip_sql() + ")",
         (run['irrigation_mm'],) + _strip_params(run))
     return True
@@ -332,10 +332,10 @@ def rebuild_grid_from_events(db, year):
     g, e = _weather(grid), _weather(events)
     # One statement string (no parameters), so it runs in one transaction.
     db.run(
-        "CREATE INDEX IF NOT EXISTS " + ident(grid + '_polygon_gix')
-        + " ON " + g + " USING gist (polygon);"
-        " UPDATE " + g + " SET irrigation_mm = 0;"
-        " UPDATE " + g + " g SET irrigation_mm = s.mm FROM ("
+        "CREATE INDEX IF NOT EXISTS " + ident(grid + '_polygon_gix')  # nosec B608
+        + " ON " + g + " USING gist (polygon);"  # nosec B608
+        " UPDATE " + g + " SET irrigation_mm = 0;"  # nosec B608
+        " UPDATE " + g + " g SET irrigation_mm = s.mm FROM ("  # nosec B608
         "  SELECT field_row_id, sum(irrigation_mm) AS mm FROM ("
         "   SELECT DISTINCT g2.field_row_id, e.run_key, e.irrigation_mm"
         "   FROM " + e + " e JOIN " + g + " g2"

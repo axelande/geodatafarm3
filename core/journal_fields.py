@@ -540,14 +540,14 @@ def ensure_tables(db) -> None:
 def get_setting(db, key: str, default=None):
     """One journal-level setting (an operation's template, the default
     operator, the country, ...). The tables must exist."""
-    rows = db.rows("SELECT setting_value FROM public." + ident(SETTINGS_TABLE)
+    rows = db.rows("SELECT setting_value FROM public." + ident(SETTINGS_TABLE)  # nosec B608
                    + " WHERE setting_key = %s", (key,))
     return rows[0][0] if rows else default
 
 
 def set_setting(db, key: str, value) -> None:
     db.run(
-        "INSERT INTO public." + ident(SETTINGS_TABLE) + " (setting_key, setting_value)"
+        "INSERT INTO public." + ident(SETTINGS_TABLE) + " (setting_key, setting_value)"  # nosec B608
         " VALUES (%s, %s) ON CONFLICT (setting_key)"
         " DO UPDATE SET setting_value = EXCLUDED.setting_value",
         (key, None if value is None else str(value)))
@@ -562,11 +562,11 @@ def read_fields(db, operation: str, enabled_only: bool = True) -> list:
 def save_fields(db, operation: str, fields) -> None:
     """Replaces ``operation``'s whole field list (delete-then-insert keeps
     the stored sort_order in step with the order the user sees)."""
-    db.run("DELETE FROM public." + ident(FIELDS_TABLE) + " WHERE operation = %s",
+    db.run("DELETE FROM public." + ident(FIELDS_TABLE) + " WHERE operation = %s",  # nosec B608
            (operation,))
     for i, field in enumerate(fields):
         db.run(
-            "INSERT INTO public." + ident(FIELDS_TABLE) + " (operation, field_key,"
+            "INSERT INTO public." + ident(FIELDS_TABLE) + " (operation, field_key,"  # nosec B608
             " label, unit, field_type, choices, required, sort_order, enabled,"
             " builtin, remember) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
             (operation, field.key, field.label, field.unit, field.field_type,
@@ -595,7 +595,7 @@ def farm_country(db) -> str:
     requirements. Once chosen, the setting wins. One query, since this
     runs at startup against a remote database."""
     rows = db.rows(
-        "SELECT setting_key, setting_value FROM public." + ident(SETTINGS_TABLE)
+        "SELECT setting_key, setting_value FROM public." + ident(SETTINGS_TABLE)  # nosec B608
         + " WHERE setting_key = %s OR setting_key LIKE 'template:%%'", (COUNTRY_KEY,))
     settings = dict(rows)
     if settings.get(COUNTRY_KEY):

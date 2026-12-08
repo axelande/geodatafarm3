@@ -24,6 +24,31 @@ from .sorting_utils import find_by_key
 # dangling/broken reference.
 NO_VALUE_OBJECT_ID = '65534'
 
+# A log value (DLV) with no name in the device description - typically a
+# manufacturer's own (DDI DFFE/DFFF or E000-FFFF without a DPD). It keeps its
+# slot while the binary file is read (a record's values point at their DLV by
+# its position in the TLG xml) and is dropped from the result.
+UNNAMED_PREFIX = '__unnamed_'
+
+# Imperial display units (the terminal's setting, via the DVP) to metric:
+# unit -> (metric unit, factor, offset), metric = value * factor + offset.
+METRIC_UNITS = {
+    'lb/ac': ('kg/ha', 1.1208511, 0.0),
+    'lb/h': ('kg/h', 0.45359237, 0.0),
+    'lb': ('kg', 0.45359237, 0.0),
+    'ton/ac': ('t/ha', 2.2417023, 0.0),
+    'ft': ('m', 0.3048, 0.0),
+    'in': ('cm', 2.54, 0.0),
+    'mph': ('km/h', 1.609344, 0.0),
+    'ac': ('ha', 0.40468564, 0.0),
+    'ac/h': ('ha/h', 0.40468564, 0.0),
+    'gal': ('l', 3.7854118, 0.0),
+    'gal/h': ('l/h', 3.7854118, 0.0),
+    'gal/ac': ('l/ha', 9.3539597, 0.0),
+    'F': ('°C', 5 / 9, -160 / 9),
+    '°F': ('°C', 5 / 9, -160 / 9),
+}
+
 
 def _translate(text: str) -> str:
     """The client's translator, looked up at call time (see __init__)."""
@@ -46,6 +71,7 @@ class PyAgriculture:
         self.dt = None
         self.static_bytes = 0
         self.convert_field = False
+        self.metric = True          # imperial display units -> metric (METRIC_UNITS)
         self._check_path_is_ok()
 
     def _check_path_is_ok(self: Self) -> None:
@@ -126,7 +152,25 @@ class PyAgriculture:
                                                parent_id=root.attrib.get("A", "") if root.attrib.get("A", "") != "" else root.tag)
 
         return task_data_dict
-    
+
+    def _tlg_dict(self: Self, branch: ET.ElementTree) -> dict:
+        """A TLG xml as a dict, plus its DLVs in file order ('DLV order'):
+        a record in the binary file points at each value's DLV by that
+        position, while tlg_dict['DLV'] groups the DLVs by DDI. The entries
+        are the same dicts, so names and DVPs added later show in both."""
+        root = branch.getroot()
+        tlg_dict = self.add_children({}, root)
+        tlg_dict['DLV order'] = [child.attrib for child in root if child.tag == 'DLV']
+        return tlg_dict
+
+    @staticmethod
+    def _dlv_order(tlg_dict: dict) -> list:
+        """The DLVs in file order (grouped by DDI for a dict built without it)."""
+        if 'DLV order' in tlg_dict:
+            return tlg_dict['DLV order']
+        return [d for dlvs in tlg_dict['DLV'].values()
+                for d in (dlvs if isinstance(dlvs, list) else [dlvs])]
+
     def get_structure(self: Self, tree: ET.Element, task_data_structure=None) -> dict:
         """Adds data from the xml schema to a dict, walking down the tags in the .xml file"""
         if task_data_structure is None:
@@ -183,7 +227,7 @@ class PyAgriculture:
                                     raise FileNotFoundError(self.tr(f"The TLG file {tlg['A']}.xml was not found."))
                                 else:
                                     continue
-                            tlg_dict = self.add_children({}, branch.getroot())
+                            tlg_dict = self._tlg_dict(branch)
                             self.set_ptn_data(tlg_dict)
                             tlg_dict = self.combine_task_tlg_data(tlg_dict, task_data_dict)
                             self.task_infos.append(tlg_dict)
@@ -248,7 +292,7 @@ class PyAgriculture:
                             continue
                         self.dlvs = []
                         self.dlv_idx = {}
-                        tlg_dict = self.add_children({}, branch.getroot())
+                        tlg_dict = self._tlg_dict(branch)
                         self.set_ptn_data(tlg_dict)
                         tlg_dict = self.combine_task_tlg_data(tlg_dict, task_data_dict)
                         self.task_infos.append(tlg_dict)
@@ -348,14 +392,21 @@ class PyAgriculture:
         if 'H' in tlg_dict['PTN'][''].keys() and 'I' in tlg_dict['PTN'][''].keys():
             columns.append('GPS time')
 
-        for key in tlg_dict['DLV'].keys():
-            if isinstance(tlg_dict['DLV'][key], list):
-                for dlv in tlg_dict['DLV'][key]:
-                    if 'Name' in dlv.keys():
-                        columns.append(check_text(dlv['Name']))
-            else:
-                if 'Name' in tlg_dict['DLV'][key].keys():
-                    columns.append(check_text(tlg_dict['DLV'][key]['Name']))
+        # One column per DLV, in file order: the binary records address their
+        # values by that position. A DLV without a name keeps its slot as an
+        # UNNAMED_PREFIX column (dropped after reading); a name used twice
+        # (e.g. the work state of each section) gets _2, _3 ...
+        seen = set(columns)
+        for i, dlv in enumerate(PyAgriculture._dlv_order(tlg_dict)):
+            name = check_text(dlv.get('Name') or '')
+            if not name.strip('_'):
+                name = f'{UNNAMED_PREFIX}{i}'
+            unique, n = name, 1
+            while unique in seen:
+                n += 1
+                unique = f'{name}_{n}'
+            seen.add(unique)
+            columns.append(unique)
         return columns
 
     @staticmethod
@@ -536,15 +587,9 @@ class PyAgriculture:
             else:
                 dpd_ids[f'{dpd["A"]}-{dpd["B"]}'] = dpd
         
-        for key, item in tlg_dict['DLV'].items():
-            for item_i in item:
-                if 'DVP' in item_i.keys():
-                    if item_i['DVP']:
-                        self.dlvs.append(item_i['DVP'])
-                    else:
-                        self.dlvs.append(False)
-                else:
-                    self.dlvs.append(False)
+        # Scale, offset and unit per DLV, in file order (the records' index).
+        for item_i in self._dlv_order(tlg_dict):
+            self.dlvs.append(self._presentation(item_i.get('DVP'), self.metric))
 
         while read_point < len(binary_data):
             # The first part of each "row" contains of static data, a timestamp and some satellite data.
@@ -586,11 +631,38 @@ class PyAgriculture:
         df = pd.DataFrame(to_tlg_df, columns=df_columns)
         for i in range(nr_static - 3): #Exclude 1 + 2 for lat/lon
             unit_row.insert(i, '')
+        # DLVs without a name only kept their slot while reading.
+        unnamed = [c for c in df.columns if str(c).startswith(UNNAMED_PREFIX)]
+        if unnamed:
+            others = [c for c in df.columns if c not in ('latitude', 'longitude', 'geometry')]
+            unit_row = [u for c, u in zip(others, unit_row) if c not in unnamed]
+            df = df.drop(columns=unnamed)
+            df_columns = list(df.columns)
         df.attrs['task_name'] = task_name
         df.attrs['columns'] = df_columns
         df.attrs['unit_row'] = unit_row
 
         return df
+
+    @staticmethod
+    def _presentation(dvp, metric: bool = True):
+        """A DLV's DVP as read_dlvs uses it - offset, scale, decimals and unit,
+        with an imperial display unit turned metric (METRIC_UNITS) - or False
+        when the value is shown as logged."""
+        if not dvp:
+            return False
+        decimals = int(dvp.get('nr_decimals') or 0)
+        out = {'offset': float(dvp.get('offset') or 0), 'scale': float(dvp.get('scale') or 1),
+               'decimals': decimals, 'factor': 1.0, 'add': 0.0}
+        unit = dvp.get('unit')
+        if unit:
+            unit = unit.replace('�', '°')   # a degree sign in another encoding
+        if metric and unit in METRIC_UNITS:
+            unit, out['factor'], out['add'] = METRIC_UNITS[unit]
+            out['decimals'] = max(decimals, 2)
+        if unit:
+            out['unit'] = unit
+        return out
 
     @staticmethod
     def read_dlvs(binary_data: bytes, read_point: int, 
@@ -600,10 +672,10 @@ class PyAgriculture:
                                                    ('PDV', np.dtype('int32'))],
                                      count=nr_dlvs, offset=read_point):
             read_point += 5
-            dvp = dlvs[idx]
+            dvp = dlvs[idx] if idx < len(dlvs) else False
             if dvp:
-                decimals = float(10**int(dvp['nr_decimals']))
-                dlv = int((dlv + float(dvp['offset'])) * float(dvp['scale']) * decimals + 0.5) / decimals
+                value = (int(dlv) + dvp['offset']) * dvp['scale']
+                dlv = round(value * dvp['factor'] + dvp['add'], dvp['decimals'])
             if unit_row[idx + 1] is None:
                 if dvp:
                     if 'unit' in dvp.keys():

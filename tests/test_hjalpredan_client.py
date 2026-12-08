@@ -259,7 +259,7 @@ def test_the_live_service_answers_the_journals_own_values():
     """The booklet's own worked example (bomspruta pp. 22-25): 15 °C,
     3 m/s, särskild hänsyn, halv dos, medium droplets, 60 cm boom -> 16 m.
 
-    Hits api.geodatafarm.com on purpose. This is the test that catches the
+    Hits www.geodatafarm.com/api/ on purpose. This is the test that catches the
     plugin and the API disagreeing, which is the entire reason the tables
     live server-side rather than in both.
     """

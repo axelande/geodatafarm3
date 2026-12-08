@@ -20,9 +20,12 @@ try:
     from ..support_scripts.__init__ import TR
 except ImportError:
     from support_scripts.__init__ import TR
-from ..support_scripts.notifier import report_error
+from ..support_scripts.notifier import report_error, report_warning
 from ..support_scripts.notifier import log as gdf_log
+from . import login_guard
 __author__ = 'Axel Horteborn'
+
+CONNECT_TIMEOUT_S = 15
 
 
 class DBException(Exception):
@@ -75,6 +78,7 @@ class DB:
         self.tr = translate.tr
         self.test_mode = test_mode
         self.pool = None
+        self.login_error: Exception | None = None   # why set_conn failed, if it did
 
     def set_conn(self: Self, set_farm_name:bool=True) -> bool:
         """A function that checks if the database is created and then sets the
@@ -84,9 +88,11 @@ class DB:
         -------
         bool
         """
+        from_settings = False
         try:
             if not self.test_mode:
                 if self.dbname is None:
+                    from_settings = True
                     self.dbname = self.qsettings.value("geodatafarm/farmname", "")
                     self.dbuser = self.qsettings.value("geodatafarm/username", "")
                     self.dbpass = self.qsettings.value("geodatafarm/dbpass", "")
@@ -94,15 +100,35 @@ class DB:
             raise psycopg2.OperationalError("Could not make a stable connection to the GeoDataFarm server")
         if self.dbname == '' or self.dbuser == '' or self.dbpass == '':
             return False
+        try:
+            # sslmode=require: no second, unencrypted try that the server
+            # rejects anyway - it would count as one more failed login
+            self.pool = psycopg2.pool.ThreadedConnectionPool(1, 20,
+                host=self.dbhost,
+                database=self.dbname,
+                user=self.dbuser,
+                password=self.dbpass,
+                sslmode='require',
+                connect_timeout=CONNECT_TIMEOUT_S,
+                )
+        except psycopg2.OperationalError as exc:
+            if self.test_mode:
+                raise
+            self.pool = None
+            self.login_error = exc
+            left = login_guard.tries_left(self.qsettings)
+            if login_guard.kind(exc) == login_guard.BAD_LOGIN:
+                left = login_guard.record_failure(self.qsettings)
+                if from_settings:
+                    # don't try the stale password again at every start
+                    self.qsettings.remove("geodatafarm/dbpass")
+            report_warning(login_guard.message(exc, self.dbname, left))
+            return False
+        self.login_error = None
         if not self.test_mode:
+            login_guard.clear(self.qsettings)
             self.dock_widget.LFarmName.setText(self.dbname +
                                            self.tr(' is set as your farm'))
-        self.pool = psycopg2.pool.ThreadedConnectionPool(1, 20,
-            host=self.dbhost,
-            database=self.dbname,
-            user=self.dbuser,
-            password=self.dbpass
-            )
         return True
 
     def _connect(self: Self) -> "psycopg2.extensions.connection":

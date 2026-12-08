@@ -282,3 +282,23 @@ def test_crop_models_know_swedish_crop_names():
     assert cm.get_crop_model('Råg') is cm.CROP_MODELS['rye']
     assert cm.get_crop_model('Havre') is cm.CROP_MODELS['oats']
     assert cm.get_crop_model('Sockerbetor') is cm.DEFAULT_CROP_MODEL
+
+
+def test_isobus_log_values_land_in_their_own_columns_in_metric_units():
+    """A Fendt combine's TLG (tests/test_data/TASKDATA): its 58 log values
+    repeat DDIs (the work state of each section, the maker's own DFFE) and
+    the terminal shows imperial units. Each record points at a value's DLV
+    by its position in the TLG xml - read in DDI groups, the values landed
+    under other names (moisture 0-599 %, a constant negative yield)."""
+    from ..core.pyagriculture.agriculture import PyAgriculture, UNNAMED_PREFIX
+    reader = PyAgriculture(str(Path(__file__).parent / 'test_data' / 'TASKDATA'))
+    reader.gather_data('debug', ['TLG00001.xml'], [])
+    df = reader.tasks[0]
+    units = df.attrs['unit_map']
+    assert not [c for c in df.columns if c.startswith(UNNAMED_PREFIX)]
+    assert units['dry_yield'] == 'kg/ha' and units['fuel_consumption'] == 'l/h'
+    assert units['ambient_temperature'] == '°C'
+    assert 9 < df['moisture'].median() < 16                       # %
+    assert 3000 < df['dry_yield'].median() < 6000                 # kg/ha
+    assert 15 < df['ambient_temperature'].median() < 30           # °C, July
+    assert not df.columns.duplicated().any()

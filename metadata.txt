@@ -33,6 +33,10 @@ changelog=
   - [bug] Field import: multi-part and 3D (PolygonZ) boundaries are saved, one field per part.
   - [bug] Names with accents or non-Latin letters get readable table and column names; existing farms keep their old names.
   - [bug] A stale database connection is retried once instead of failing.
+  - Plant-protection product search and the Hjälpredan now come from www.geodatafarm.com (the same register and tables as before).
+  - [feature] Login: a wrong password gives a clear message with the attempts left before the server blocks your address for a while, and a link to set a new password. The connection now always uses SSL.
+  - [bug] ISOBUS import: values from logs with several values of the same kind land in their own columns, in metric units (kg/ha, m, °C) also when the machine logged in US units; the field suggestion skips fields where the machine did not work.
+  - [bug] Farm setup: "View fields" no longer shows archived fields, the archived-fields button works again, and the tab scrolls instead of overlapping at high zoom.
   - Preparation for a web version: the calculations (crop simulation, fertility index, weather, licence, import) moved to a shared core package used by both the plugin and geodatafarm.com. The Help button opens the new help page.
   Version 3.5.0 (2026-09-12)
   - [feature] Plant-protection product search: a "Find product" button beside the spraying journal's product field looks the product up in the national register (via api.geodatafarm.com) and fills in name and registration number together. Shown only for countries the register has been imported for.

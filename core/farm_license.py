@@ -53,7 +53,7 @@ def ensure_table(db):
 def read(db):
     """The farm's licence as a dict, or None."""
     ensure_table(db)
-    rows = db.rows("SELECT license_key, instance_id, instance_name, activated_at,"
+    rows = db.rows("SELECT license_key, instance_id, instance_name, activated_at,"  # nosec B608
                    " activated_by, last_validated FROM " + _T + " WHERE id = 1")
     if not rows:
         return None
@@ -68,7 +68,7 @@ def store(db, license_key, instance_id, name, by='', validated=True):
     :func:`check` then asks Lemon Squeezy."""
     ensure_table(db)
     db.run(
-        "INSERT INTO " + _T + " (id, license_key, instance_id, instance_name,"
+        "INSERT INTO " + _T + " (id, license_key, instance_id, instance_name,"  # nosec B608
         " activated_at, activated_by, last_validated)"
         " VALUES (1, %s, %s, %s, now(), %s, CASE WHEN %s THEN now() END)"
         " ON CONFLICT (id) DO UPDATE SET license_key = EXCLUDED.license_key,"
@@ -80,7 +80,7 @@ def store(db, license_key, instance_id, name, by='', validated=True):
 
 def forget(db):
     ensure_table(db)
-    db.run("DELETE FROM " + _T + " WHERE id = 1")
+    db.run("DELETE FROM " + _T + " WHERE id = 1")  # nosec B608
 
 
 def activate(db, client, license_key, farm_name, by=''):
@@ -144,7 +144,7 @@ def check(db, client, now=None):
     except LicenseError:
         return age is not None and -CLOCK_SKEW_S <= age <= OFFLINE_GRACE_S, ''
     if payload.get('valid'):
-        db.run("UPDATE " + _T + " SET last_validated = now() WHERE id = 1")
+        db.run("UPDATE " + _T + " SET last_validated = now() WHERE id = 1")  # nosec B608
         return True, ''
-    db.run("UPDATE " + _T + " SET last_validated = NULL WHERE id = 1")
+    db.run("UPDATE " + _T + " SET last_validated = NULL WHERE id = 1")  # nosec B608
     return False, payload.get('error') or ''

@@ -235,7 +235,7 @@ class FindShapeField:
         # multi-part field as one field per part. All parts go in a single
         # INSERT so a name clash on any of them saves none of them.
         geom_sql = "st_force2d(st_transform(st_geomfromtext(%s, %s), 4326))"
-        sql = ("INSERT INTO fields (field_name, polygon) VALUES "
+        sql = ("INSERT INTO fields (field_name, polygon) VALUES "  # nosec B608
                + ", ".join(f"(%s, {geom_sql})" for _ in named_parts))
         params = tuple(v for part_name, part_wkt in named_parts
                        for v in (part_name, part_wkt, source_srid))

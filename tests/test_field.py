@@ -47,6 +47,19 @@ def test_archive_and_bring_back_a_field(gdf: GeoDataFarm):
         assert name not in [lw.item(i).text() for i in range(lw.count())]
         assert gdf.db.execute_and_return(
             "SELECT 1 FROM fields WHERE field_name = %s", params=(name,))   # still there
+        # "View fields" leaves it off the map too.
+        from unittest import mock
+        from ..support_scripts import add_field as add_field_module
+        with mock.patch.object(add_field_module, 'add_background'), \
+                mock.patch.object(add_field_module.QgsTask, 'fromFunction') as make_task, \
+                mock.patch.object(gdf.add_field, 'tsk_mngr', create=True):
+            gdf.add_field.view_fields()
+        shown = [row[0] for row in make_task.call_args.args[3]]
+        assert name not in shown
+        # The button opens the list (clicked's checked=False must not become a name).
+        with mock.patch.object(gdf.add_field, 'show_archived') as show:
+            gdf.dock_widget.PBArchivedFields.click()
+        show.assert_called_once_with()
         assert gdf.add_field.show_archived(name) == name
         assert name in _combo_items(gdf.dock_widget.CBPField)
     finally:

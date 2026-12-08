@@ -10,6 +10,7 @@ from ..core import farm_schema
 from ..core.naming import derive_login
 from ..support_scripts.notifier import report_success, report_warning, report_error
 from .db import DB
+from . import login_guard
 #from ..GeoDataFarm import GeoDataFarm
 __author__ = 'Axel Horteborn'
 
@@ -131,12 +132,15 @@ class CreateFarm:
         username, password, farmname = self._login_names(
             username_inp, password_inp, farmname_inp)
 
+        if not self._connect_to_db((username, password, farmname)):
+            # set_conn said why (and how many tries are left); the dialog
+            # stays open and the farm saved before is kept
+            return
         if not self.parent_widget.test_mode:
             for key, value in zip(["username", "dbpass", "farmname"], [username, password, farmname]):
                 self.qsettings.setValue(f"geodatafarm/{key}", value)
             self.parent_widget.dock_widget.LFarmName.setText(farmname +
                                                          ' is set\nas your farm')
-        self._connect_to_db()
         self.reset_db_connections()
         # This is important when no connection is active at startup
         self.parent_widget.set_buttons()
@@ -173,11 +177,14 @@ class CreateFarm:
     @staticmethod
     def _can_connect(username: str, password: str, farmname: str) -> bool:
         """A one-off connection attempt to the GeoDataFarm server (the same
-        host database_scripts/db.py's DB uses)."""
+        host database_scripts/db.py's DB uses). A wrong password counts
+        towards the server's lock-out (login_guard)."""
         try:
             conn = psycopg2.connect(host='geodatafarm.com', dbname=farmname, user=username,
-                                    password=password, connect_timeout=10)
-        except psycopg2.Error:
+                                    password=password, sslmode='require', connect_timeout=10)
+        except psycopg2.Error as exc:
+            if login_guard.kind(exc) == login_guard.BAD_LOGIN:
+                login_guard.record_failure(QSettings())
             return False
         conn.close()
         return True
@@ -191,16 +198,20 @@ class CreateFarm:
         except AttributeError:
             pass
 
-    def _connect_to_db(self: Self) -> None:
-        """Simple function to connect to the new database"""
+    def _connect_to_db(self: Self, login: tuple | None = None) -> bool:
+        """Connect to the farm: ``login`` = (user, password hash, farm), or
+        the ones saved in QSettings. False when it failed (already reported)."""
         if self.parent_widget.test_mode:
-            self.db = DB(self.dock_widget, path=self.plugin_dir, dbname = 'pytest_farm', dbuser = 'pytest_user', 
+            self.db = DB(self.dock_widget, path=self.plugin_dir, dbname = 'pytest_farm', dbuser = 'pytest_user',
                          dbpass = hashlib.sha256('pytest_pass'.encode()).hexdigest(), test_mode=self.parent_widget.test_mode)
-            connected = self.db.set_conn()
+        elif login is not None:
+            username, password, farmname = login
+            self.db = DB(self.dock_widget, path=self.plugin_dir, dbname=farmname,
+                         dbuser=username, dbpass=password)
         else:
-            self.db = DB(self.dock_widget, path=self.plugin_dir, test_mode=self.parent_widget.test_mode, 
+            self.db = DB(self.dock_widget, path=self.plugin_dir, test_mode=self.parent_widget.test_mode,
                          dbname=None)
-            connected = self.db.set_conn()
+        return self.db.set_conn()
 
     def create_spec_functions(self):
         """Generates the function makegrid_2d in the users postgres

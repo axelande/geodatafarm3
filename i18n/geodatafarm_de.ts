@@ -2765,6 +2765,11 @@ contact me at geodatafarm@gmail.com</source>
 <context>
     <name>GeoDataFarmDockWidgetBase</name>
     <message>
+        <location filename="../GeoDataFarm_dockwidget_base.ui" line="204"/>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;New: GeoDataFarm on the web, no QGIS needed!&lt;/b&gt;&lt;br/&gt;Your farm can now also be used in any web browser, on a computer or a phone, at &lt;a href=&quot;https://geodatafarm.com&quot;&gt;geodatafarm.com&lt;/a&gt;. It works with the same farm database as this plugin, so what you add in one place shows up in the other.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;Neu: GeoDataFarm im Web, ganz ohne QGIS!&lt;/b&gt;&lt;br/&gt;Ihr Betrieb lässt sich jetzt auch in jedem Webbrowser nutzen, am Computer oder auf dem Handy, unter &lt;a href=&quot;https://geodatafarm.com&quot;&gt;geodatafarm.com&lt;/a&gt;. Es ist dieselbe Betriebsdatenbank wie in diesem Plugin, was Sie an einer Stelle eintragen, erscheint also auch an der anderen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+    </message>
+    <message>
         <location filename="../GeoDataFarm_dockwidget_base.ui" line="2361"/>
         <source>No image yet</source>
         <translation>Noch kein Bild</translation>
@@ -6502,6 +6507,49 @@ Rückverfolgung: {t}</translation>
         <location filename="../support_scripts/find_iso_field.py" line="164"/>
         <source>This overlaps the already-added field &quot;{name}&quot;</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LoginGuard</name>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>The GeoDataFarm server does not answer. Check your internet connection. If there were several wrong passwords from your internet address recently, the server blocks it for a while - wait and try again later.</source>
+        <translation>Der GeoDataFarm-Server antwortet nicht. Prüfen Sie Ihre Internetverbindung. Wenn kürzlich mehrere falsche Passwörter von Ihrer Internetadresse kamen, sperrt der Server sie für eine Weile - warten Sie und versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>Could not connect to the GeoDataFarm server:</source>
+        <translation>Keine Verbindung zum GeoDataFarm-Server:</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>Could not log in to &quot;{farm}&quot;: the user name or the password is wrong.</source>
+        <translation>Anmeldung bei &quot;{farm}&quot; nicht möglich: Benutzername oder Passwort ist falsch.</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>There is no farm called &quot;{farm}&quot; on the server - check the spelling of the farm name.</source>
+        <translation>Auf dem Server gibt es keinen Betrieb namens &quot;{farm}&quot; - prüfen Sie die Schreibweise des Betriebsnamens.</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>Forgot the password? Set a new one at {url}</source>
+        <translation>Passwort vergessen? Legen Sie ein neues fest unter {url}</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>The GeoDataFarm server does not answer. There were {max} wrong attempts from this computer within {min} minutes, so the server most likely blocks your internet address for a while - wait and try again later.</source>
+        <translation>Der GeoDataFarm-Server antwortet nicht. Von diesem Computer gab es {max} falsche Versuche innerhalb von {min} Minuten, daher sperrt der Server Ihre Internetadresse wahrscheinlich für eine Weile - warten Sie und versuchen Sie es später erneut.</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>{left} of {max} attempts left - after {max} wrong attempts within {min} minutes the server blocks your internet address for a while.</source>
+        <translation>Noch {left} von {max} Versuchen - nach {max} falschen Versuchen innerhalb von {min} Minuten sperrt der Server Ihre Internetadresse für eine Weile.</translation>
+    </message>
+    <message>
+        <location filename="../database_scripts/login_guard.py" line="1"/>
+        <source>That was the last attempt: the server now blocks your internet address for a while. Wait at least {min} minutes before trying again.</source>
+        <translation>Das war der letzte Versuch: Der Server sperrt Ihre Internetadresse jetzt für eine Weile. Warten Sie mindestens {min} Minuten, bevor Sie es erneut versuchen.</translation>
     </message>
 </context>
 </TS>

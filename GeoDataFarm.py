@@ -438,7 +438,12 @@ class GeoDataFarm:
         self.db = DB(self.dock_widget, path=self.plugin_dir, test_mode=self.test_mode)
         if self.test_mode:
             return False
+        # A failed login (e.g. the password was changed on the web) is
+        # reported by set_conn; the dock still opens so "Connect to farm"
+        # can be used.
         connected = self.db.set_conn()
+        if not connected and self.db.login_error is not None:
+            return False
         if not connected:
             report_info(self.tr("Welcome to GeoDataFarm, this is a plugin still under development, if you have any suggestions of imporvements or don't understand some parts please do send a e-mail to me at geodatafarm@gmail.com"))
             return False

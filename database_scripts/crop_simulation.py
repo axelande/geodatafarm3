@@ -20,7 +20,7 @@ from qgis.PyQt.QtWidgets import (
     QCheckBox, QHBoxLayout, QPushButton, QTableWidgetItem, QWidget)
 from qgis.core import QgsApplication, QgsTask
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from dataclasses import replace as dataclasses_replace
 
 from ..widgets.crop_simulation_page import CropSimulationPage

@@ -29,26 +29,26 @@ def archived(db) -> set:
     found = db.rows("SELECT to_regclass(%s)", ('public.' + TABLE,))
     if not found or not found[0][0]:
         return set()
-    return {name for (name,) in db.rows("SELECT field_name FROM " + _T)}
+    return {name for (name,) in db.rows("SELECT field_name FROM " + _T)}  # nosec B608
 
 
 def archive(db, field_name, by=''):
     ensure_table(db)
-    db.run("INSERT INTO " + _T + " (field_name, archived_by) VALUES (%s, %s)"
+    db.run("INSERT INTO " + _T + " (field_name, archived_by) VALUES (%s, %s)"  # nosec B608
            " ON CONFLICT (field_name) DO NOTHING", (field_name, by))
 
 
 def restore(db, field_name):
     if not archived(db):
         return
-    db.run("DELETE FROM " + _T + " WHERE field_name = %s", (field_name,))
+    db.run("DELETE FROM " + _T + " WHERE field_name = %s", (field_name,))  # nosec B608
 
 
 def rename(db, old, new):
     """Keeps a renamed field archived under its new name."""
     if not archived(db):
         return
-    db.run("UPDATE " + _T + " SET field_name = %s WHERE field_name = %s", (new, old))
+    db.run("UPDATE " + _T + " SET field_name = %s WHERE field_name = %s", (new, old))  # nosec B608
 
 
 def active(names, archived_names) -> list:

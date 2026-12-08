@@ -1,4 +1,4 @@
-"""Client for the plant-protection product lookup on api.geodatafarm.com.
+"""Client for the plant-protection product lookup on www.geodatafarm.com/api/.
 
 The spraying journal asks for the product and its registration number
 (:mod:`support_scripts.journal_fields`), and both were free text until
@@ -7,11 +7,10 @@ product whose approval ran out two seasons ago.
 
 The register behind this is Kemikalieinspektionen's. There is no API and
 no bulk download; a person downloads their export by hand and an
-importer in the GeoDataFarm API turns it into a searchable register (see
-``geodatafarm_mobile/api``, modules ``import_pesticides`` and
-``pesticide_store``). That is also why this is a lookup rather than a
-copy: the register is a shared, dated artefact, and a plugin carrying
-its own would drift from the phone app's.
+importer on the GeoDataFarm web site turns it into a searchable register
+(see ``geodatafarm_web``, ``apps/pesticides``). That is also why this is a
+lookup rather than a copy: the register is a shared, dated artefact, and a
+plugin carrying its own would drift from the web site's.
 
 Per country, and it declares which ones it has. A farm in a country the
 API has no register for gets no search and keeps typing, which is the
@@ -31,7 +30,8 @@ from .__init__ import TR
 
 __author__ = 'Axel Horteborn'
 
-BASE_URL = 'https://api.geodatafarm.com/api/pesticide-register'
+# The web site since 2026-12 (the same paths as the old api.geodatafarm.com).
+BASE_URL = 'https://www.geodatafarm.com/api/pesticide-register'
 # Short, because a person is waiting on a search box.
 TIMEOUT_S = 15
 # Shorter still for the conditions check, which runs when Save is pressed:
@@ -47,10 +47,10 @@ DEFAULT_LIMIT = 50
 
 try:
     from ..core.pesticide_text import *  # noqa: F401,F403
-    from ..core.pesticide_text import _status_text  # noqa: F401
+    from ..core.pesticide_text import UNFILTERED_PURPOSES, _status_text  # noqa: F401
 except ImportError:  # imported as a top-level package (tests, tools)
     from core.pesticide_text import *  # noqa: F401,F403
-    from core.pesticide_text import _status_text  # noqa: F401
+    from core.pesticide_text import UNFILTERED_PURPOSES, _status_text  # noqa: F401
 
 
 class PesticideUnavailable(Exception):
@@ -114,7 +114,7 @@ class PesticideClient:
         One row per approved use - crop, equipment, BBCH window,
         treatments per year, days to harvest, maximum dose - read out of
         Kemikalieinspektionen's "Villkor för användning" attachment by the
-        API (``geodatafarm_mobile/api``, module ``pesticide_conditions``).
+        web site (``geodatafarm_web``, ``apps/pesticides/pesticide_conditions.py``).
         The register export the search runs on carries none of this.
 
         ``available`` false in the answer means no decision has been
@@ -130,7 +130,7 @@ class PesticideClient:
         allows.
 
         The rule lives on the server, not here, so that this plugin and
-        the phone app cannot disagree about a compliance statement - the
+        the web site cannot disagree about a compliance statement - the
         same reason the Hjälpredan is served rather than copied. It warns
         only when the entry is outside *every* approved use; which row
         applies depends on the crop, and the API deliberately does not

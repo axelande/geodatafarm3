@@ -115,8 +115,9 @@ class AddField:
         self.parent.dock_widget.PBAddField.clicked.connect(self.run)
         self.parent.dock_widget.PBRemoveField.clicked.connect(self.remove_field)
         self.parent.dock_widget.PBViewFields.clicked.connect(self.view_fields)
-        self.parent.dock_widget.PBArchiveField.clicked.connect(self.archive_fields)
-        self.parent.dock_widget.PBArchivedFields.clicked.connect(self.show_archived)
+        self.parent.dock_widget.PBArchiveField.clicked.connect(lambda: self.archive_fields())
+        # a lambda: clicked passes checked=False, which would land in ``name``
+        self.parent.dock_widget.PBArchivedFields.clicked.connect(lambda: self.show_archived())
 
     def _checked_fields(self: Self) -> list:
         lw = self.parent.dock_widget.LWFields
@@ -246,6 +247,9 @@ class AddField:
             add_background()
         sources = [layer.name().split('_')[0] for layer in QgsProject.instance().mapLayers().values()]
         fields_db = self.db.execute_and_return("select field_name from fields")
+        # Archived fields (no longer farmed) stay off the map, as in the lists.
+        archived = field_archive.archived(PluginRunner(self.db))
+        fields_db = [row for row in fields_db or [] if row[0] not in archived]
         task = QgsTask.fromFunction('Adding fields to the canvas', add_fields_2_canvas, self.db, fields_db,
                                     defined_field, sources,
                                     on_finished=self.finish)

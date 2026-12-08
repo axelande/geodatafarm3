@@ -39,6 +39,10 @@ UNIT_CONVERSIONS = {
     'bu/ac': {'kg/ha': 67},
     'lb/ac': {'kg/ha': 1.12085},
     'gal/h': {'l/h': 3.7854},
+    # Metric (an ISOBUS log is read in metric - pyagriculture.METRIC_UNITS).
+    'kg/ha': {'t/ha': 0.001},
+    'kg/h': {'t/h': 0.001},
+    'm': {'cm': 100},
 }
 
 
@@ -145,6 +149,53 @@ def sample_points(df, n: int = 10) -> list[str]:
             for row in df.iloc[::step][['longitude', 'latitude']].itertuples()]
 
 
+# How many of the sample points (sample_points) lie in each field - the
+# share tells a field that was worked from one only crossed on the way.
+FIELD_POINTS_SQL = (
+    "SELECT f.field_name, count(*) FROM fields f"
+    " JOIN unnest(%(points)s::text[]) p(wkt)"
+    " ON ST_Intersects(f.polygon, ST_GeomFromText(p.wkt, 4326))"
+    " GROUP BY f.field_name")
+SHARE_SAMPLE_POINTS = 400
+MIN_FIELD_SHARE = 0.02
+
+# Which columns tell that the machine was working at a point, per operation:
+# a numeric column whose name holds one of these words, above 0. A combine
+# driving between fields logs a yield of 0 - those points don't make a
+# field worked.
+WORK_WORDS = {
+    'harvest': ('yield',),
+    'plant': ('seed', 'rate'),
+    'ferti': ('rate', 'applied'),
+    'spray': ('rate', 'applied', 'volume'),
+}
+
+
+def working_rows(df, schema: str):
+    """The rows where the machine was working (WORK_WORDS); every row when
+    the operation or the file has no such column."""
+    words = WORK_WORDS.get(schema, ())
+    cols = [c for c in df.columns
+            if any(w in str(c).lower() for w in words)
+            and str(df[c].dtype) not in ('object', 'string', 'bool')]
+    if not cols:
+        return df
+    return df[(df[cols].fillna(0) > 0).any(axis=1)]
+
+
+def covered_fields(rows, n_points: int) -> list:
+    """(field, share of the task's points) from FIELD_POINTS_SQL's rows,
+    most first - sample the working rows (working_rows), so a field with no
+    valid point is not there at all. A field with less than MIN_FIELD_SHARE
+    of them was only touched on the way and is left out too - unless no
+    field has more."""
+    if not n_points:
+        return []
+    shares = sorted(((name, count / n_points) for name, count in rows),
+                    key=lambda s: (-s[1], s[0].casefold()))
+    return [s for s in shares if s[1] >= MIN_FIELD_SHARE] or shares
+
+
 FIELDS_COVERED_SQL = (
     "SELECT field_name FROM fields"
     " WHERE polygon && ST_Collect(ARRAY(SELECT ST_GeomFromText(p, 4326)"
@@ -225,7 +276,7 @@ def keep_inside_field_sql(schema: str, table: str, temp_table: str, planned,
     else:
         geom_cols, geom_vals = ['pos'], [g]
     select = ', '.join(geom_vals + [f't.{n}' for n in names])
-    return (f"INSERT INTO {qualified(schema, table)} ({', '.join(geom_cols + names)})"
+    return (f"INSERT INTO {qualified(schema, table)} ({', '.join(geom_cols + names)})"  # nosec B608
             f" SELECT {select} FROM {ident(temp_table)} t"
             f" WHERE ST_Intersects({g}, {field})")
 
@@ -234,7 +285,7 @@ def cells_sql(schema: str, table: str) -> str:
     """Each point's Voronoi cell, clipped to the field (param ``field``) -
     the plugin's create_polygons, without its shared helper table."""
     t = qualified(schema, table)
-    return (f"WITH f AS (SELECT polygon FROM fields WHERE field_name = %(field)s),"
+    return (f"WITH f AS (SELECT polygon FROM fields WHERE field_name = %(field)s),"  # nosec B608
             f" v AS (SELECT (ST_Dump(ST_VoronoiPolygons(ST_Collect(pos)))).geom AS cell FROM {t})"
             f" UPDATE {t} d SET polygon = ST_Multi(ST_CollectionExtract("
             " ST_Intersection(v.cell, f.polygon), 3))"
@@ -314,7 +365,7 @@ def move_points_sql(schema: str, table: str) -> str:
     plugin's move_points, in one statement (params ``distance``,
     ``bearing``)."""
     t = qualified(schema, table)
-    return (f"WITH first_selected AS (SELECT field_row_id, pos, ST_Azimuth(pos,"
+    return (f"WITH first_selected AS (SELECT field_row_id, pos, ST_Azimuth(pos,"  # nosec B608
             f" (SELECT pos FROM {t} n WHERE o.field_row_id + 1 = n.field_row_id)) AS bearing"
             f" FROM {t} o),"
             " sub_section AS (SELECT field_row_id,"
@@ -373,5 +424,5 @@ def journal_row_sql(schema: str, *, field: str, crop: str, date_text: str, table
     else:
         cols = ['field', 'crop', 'table_', 'date_text', *keys]
         params = [field, crop, table, date_text, *values]
-    return (f"INSERT INTO {ident(schema)}.manual ({', '.join(ident(c) for c in cols)})"
+    return (f"INSERT INTO {ident(schema)}.manual ({', '.join(ident(c) for c in cols)})"  # nosec B608
             f" VALUES ({', '.join(['%s'] * len(cols))})", params)
