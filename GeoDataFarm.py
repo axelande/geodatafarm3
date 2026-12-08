@@ -669,7 +669,7 @@ class GeoDataFarm:
                     'keeps them in three tables per year instead.\n\n'
                     'Move the data now? The old tables are kept until you '
                     'choose to remove them.').format(n=len(movable)))
-        if answer != QMessageBox.Yes:
+        if answer != QMessageBox.StandardButton.Yes:
             return
         task = QgsTask.fromFunction(
             self.tr('Moving weather data to the new storage'),
@@ -717,8 +717,8 @@ class GeoDataFarm:
                     'Choose No if another computer still runs an older '
                     'GeoDataFarm version on this farm.').format(
                         n=result['migrated']),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer == QMessageBox.Yes:
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
             dropped = weather_migration.drop_migrated_tables(self.db)
             report_success(self.tr('Removed {n} old weather table(s).').format(n=dropped))
             if self.populate is not None:

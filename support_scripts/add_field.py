@@ -139,8 +139,8 @@ class AddField:
                 None, self.tr('Question'),
                 self.tr('Archive {names}? Their data stays, and they can be brought '
                         'back under "Archived fields".').format(names=', '.join(names)),
-                QMessageBox.Yes, QMessageBox.No)
-            if res == QMessageBox.No:
+                QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
+            if res == QMessageBox.StandardButton.No:
                 return []
         runner = PluginRunner(self.db)
         for name in names:
