@@ -14,6 +14,9 @@ from . import login_guard
 #from ..GeoDataFarm import GeoDataFarm
 __author__ = 'Axel Horteborn'
 
+# The web site's farm-creation endpoint (geodatafarm_web apps/farms/compat.py)
+CREATE_FARM_URL = 'https://www.geodatafarm.com/create/'
+
 
 class CreateFarm:
     def __init__(self: Self, parent_widget, new_farm: bool) -> None:
@@ -94,17 +97,28 @@ class CreateFarm:
             username_inp, password_inp, farmname_inp)
         insertion_ok = False
         try:
-            # params= URL-encodes the values (a "+" or "&" in an e-mail
-            # address used to break the query string). Still in the query
-            # string and over http: see geodatafarm_web apps/farms/compat.py
+            # https and the values in the body (geodatafarm_web
+            # apps/farms/compat.py reads both): plain http could be blocked
+            # by antivirus/company networks and sent the password hash
+            # unencrypted. www is the canonical host, so no redirect turns
+            # the POST into a GET. The server creates the farm and sends
+            # two mails before it answers, so allow it time (GitHub issue
+            # 2026-12: "Is your computer online?" on a working connection).
             r = requests.post(
-                'http://geodatafarm.com/create/',
-                params={'username': username, 'password': password,
-                        'farmname': farmname, 'email': email_inp.strip()},
-                timeout=30)
-        except requests.exceptions.RequestException:
+                CREATE_FARM_URL,
+                data={'username': username, 'password': password,
+                      'farmname': farmname, 'email': email_inp.strip()},
+                timeout=(10, 90))
+        except requests.exceptions.Timeout as exc:
             report_error(self.tr(
-                '- Is your computer online? \n- If you are sure that please send an email to geodatafarm@gmail.com'))
+                'The server did not answer in time. Your farm may still have been '
+                'created: wait a minute and try "Connect to farm" with the same '
+                'names and password before creating it again.'), detail=str(exc))
+            return
+        except requests.exceptions.RequestException as exc:
+            report_error(self.tr(
+                '- Is your computer online? \n- If you are sure that please send an email to geodatafarm@gmail.com'),
+                detail=str(exc))
             return
         if r.status_code == 400:
             report_warning(self.tr('The e-mail must be a real e-mail address'))
@@ -118,6 +132,11 @@ class CreateFarm:
                 'The server could not create the farm. Please try again later or send an email to geodatafarm@gmail.com'))
             return
         r = r.text.split(',')
+        if len(r) < 3:  # not the "<farm ok>, <user ok>, true" answer
+            report_error(self.tr(
+                'The server could not create the farm. Please try again later or send an email to geodatafarm@gmail.com'),
+                detail=','.join(r)[:500])
+            return
         if r[0] == 'false':
             report_warning(self.tr('Farm name already taken, please choose another name for your farm!'))
             return
