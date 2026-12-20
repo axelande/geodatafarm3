@@ -43,7 +43,7 @@ from qgis.PyQt.QtWidgets import QTableWidgetItem, QAbstractItemView, QMessageBox
     QFileDialog, QComboBox
 from qgis.core import QgsProject, QgsVectorLayer
 
-from ..support_scripts.__init__ import TR, check_text
+from ..support_scripts.__init__ import TR, check_text, is_placeholder
 from ..support_scripts.create_layer import CreateLayer
 from ..widgets.create_guide_file import CreateGuideFileDialog
 from ..support_scripts.qt_data import _item_flag
@@ -639,7 +639,7 @@ class CreateGuideFile:
         """When the field selection changes, refresh the table list if a data
         source is already selected."""
         source = self.CGF.CBDataSource.currentText()
-        if source and source != self.tr('-- Select base file --'):
+        if not is_placeholder(source):
             self.possible_attr(source)
 
     def _get_tables_for_field(self: Self, schema: str,
@@ -657,10 +657,12 @@ class CreateGuideFile:
             Set of table names linked to the field, or empty set on any error
         """
         tables = set()
-        if schema == 'other':
-            manual_tables = ['plowing_manual', 'harrowing_manual']
-        else:
-            manual_tables = ['manual']
+        if schema == 'other' or is_placeholder(schema) or is_placeholder(field_name):
+            # other.plowing_manual / harrowing_manual hold the data itself,
+            # with no table_ column linking tables to fields (asking for it
+            # only failed on the server) - so nothing to filter by
+            return tables
+        manual_tables = ['manual']
         for manual_tbl in manual_tables:
             try:
                 query = pgsql.SQL("SELECT table_ FROM {schema}.{tbl} WHERE field = %s").format(
@@ -688,10 +690,11 @@ class CreateGuideFile:
             The schema name
         """
         self.CGF.TWColumnNames.clear()
+        if is_placeholder(schema):
+            self.CGF.TWColumnNames.setRowCount(0)
+            return
         field_name = self.CGF.CBFields.currentText()
-        filter_by_field = (field_name
-                           and field_name != '-- Select field --'
-                           and field_name != self.tr('--- Select field ---'))
+        filter_by_field = not is_placeholder(field_name)
 
         if filter_by_field:
             field_tables = self._get_tables_for_field(schema, field_name)
@@ -844,7 +847,7 @@ class CreateGuideFile:
         """Update the text min, max text and set the equation for the guide
         file."""
         field = self.CGF.CBFields.currentText()
-        if field == self.tr("--- Select field ---") or field == '-- Select field --':
+        if is_placeholder(field):
             self._show_message(
                 'No field selected',
                 self.tr('Please select a field in Step 1 before calculating.'))
@@ -1215,17 +1218,18 @@ class CreateGuideFile:
     def _iso_refresh_tables_for_field(self: Self) -> None:
         """Refresh the ISO table list when the field selection changes."""
         source = self.CGF.IsoCBDataSource.currentText()
-        if source and source != self.tr('-- Select base file --'):
+        if not is_placeholder(source):
             self.iso_possible_attr(source)
 
     def iso_possible_attr(self: Self, schema: str) -> None:
         """Populate the ISO available-attributes table (mirror of
         :meth:`possible_attr`, but targeting the Iso* widgets/state)."""
         self.CGF.IsoTWColumnNames.clear()
+        if is_placeholder(schema):
+            self.CGF.IsoTWColumnNames.setRowCount(0)
+            return
         field_name = self.CGF.IsoCBFields.currentText()
-        filter_by_field = (field_name
-                           and field_name != '-- Select field --'
-                           and field_name != self.tr('--- Select field ---'))
+        filter_by_field = not is_placeholder(field_name)
         if filter_by_field:
             field_tables = self._get_tables_for_field(schema, field_name)
             if not field_tables:
@@ -1333,7 +1337,7 @@ class CreateGuideFile:
         """Preview the output range for the ISO equation (mirror of
         :meth:`update_max_min`, using the Iso* widgets/state)."""
         field = self.CGF.IsoCBFields.currentText()
-        if field in (self.tr("--- Select field ---"), '-- Select field --'):
+        if is_placeholder(field):
             self._show_message(
                 'No field selected',
                 self.tr('Please select a field in Step 1 before calculating.'))
@@ -1463,8 +1467,7 @@ class CreateGuideFile:
             return
 
         field_name = self.CGF.IsoCBFields.currentText()
-        if field_name in (self.tr("--- Select field ---"),
-                          '-- Select field --'):
+        if is_placeholder(field_name):
             self._show_message('No field selected',
                                self.tr('Please select a field in Step 1.'))
             return

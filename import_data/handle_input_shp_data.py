@@ -15,6 +15,7 @@ from ..support_scripts.qt_data import _enum_select_rows, _item_flag
 from psycopg2 import sql as pgsql
 from ..import_data.insert_manual_from_file import ManualFromFile
 from ..support_scripts.notifier import report_warning, report_error
+from ..support_scripts.__init__ import is_placeholder
 from ..support_scripts.notifier import log as gdf_log
 
 #import pydevd
@@ -224,7 +225,7 @@ class InputShpHandler:
         to be inserted into the shapefile, determining date and time columns """
         columns_to_add = []
         self.field = self.ISD.CBField.currentText()
-        if self.field == self.tr('--- Select field ---'):
+        if is_placeholder(self.field):
             report_warning(self.tr('In order to save the data you must select a field'))
             return
         for i in range(self.column_count + 1):

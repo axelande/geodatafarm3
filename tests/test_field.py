@@ -26,6 +26,20 @@ def test_add_field(gdf: GeoDataFarm, name, coord_input):
     assert save_suc
 
 
+def test_only_a_polygon_is_saved_as_a_field():
+    """Users sent an empty shape and two-click LINESTRINGs to the server,
+    which refused them with a raw PostGIS error (server log 2026-10/12)."""
+    from ..support_scripts.add_field import AddField
+    square = [QgsPointXY(13.0, 55.0), QgsPointXY(13.01, 55.0),
+              QgsPointXY(13.01, 55.01), QgsPointXY(13.0, 55.01)]
+    assert AddField._polygon_wkt(QgsGeometry()) is None
+    assert AddField._polygon_wkt(QgsGeometry.fromPolylineXY(square[:2])) is None
+    assert AddField._polygon_wkt(
+        QgsGeometry.fromPolygonXY([square])).upper().startswith('POLYGON')
+    assert AddField._polygon_wkt(
+        QgsGeometry.fromMultiPolygonXY([[square]])).upper().startswith('POLYGON')
+
+
 def _combo_items(box):
     return [box.itemText(i) for i in range(box.count())]
 

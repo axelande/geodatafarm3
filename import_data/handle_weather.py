@@ -10,6 +10,7 @@ from ..widgets.weather_dialog import WeatherDialog
 from ..support_scripts.__init__ import TR
 from ..database_scripts import weather_store
 from ..support_scripts.notifier import report_warning, report_error, report_success
+from ..support_scripts.__init__ import is_placeholder
 from ..support_scripts.open_meteo_client import OpenMeteoClient, OpenMeteoError
 
 __author__ = 'Axel Horteborn'
@@ -117,7 +118,7 @@ class WeatherData:
             self._start_fetch_all_fields(date_from, date_to)
             return
         field_name = self.dlg.CBWeatherField.currentText()
-        if not field_name or field_name == self.tr('--- Select field ---'):
+        if not field_name or is_placeholder(field_name):
             report_warning(self.tr('Please select a field first.'))
             return
         self._start_fetch_one(field_name, date_from, date_to)

@@ -234,14 +234,14 @@ existing database</string>
     </item>
     <item row="2" column="1">
      <widget class="QLineEdit" name="user_name">
-      <property name="text">
+      <property name="placeholderText">
        <string>name</string>
       </property>
      </widget>
     </item>
     <item row="1" column="1">
      <widget class="QLineEdit" name="farm_name">
-      <property name="text">
+      <property name="placeholderText">
        <string>farmname</string>
       </property>
      </widget>

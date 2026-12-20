@@ -27,6 +27,7 @@ from ..widgets.crop_simulation_page import CropSimulationPage
 from ..widgets.crop_settings_dialog import CropSettingsDialog
 from ..support_scripts.__init__ import check_text, db_rows, TR, isfloat
 from ..support_scripts.notifier import report_warning, report_error, report_success
+from ..support_scripts.__init__ import is_placeholder
 from ..support_scripts.notifier import log as gdf_log
 from ..support_scripts.license_client import LicenseClient, LicenseError
 from ..support_scripts.__init__ import PluginRunner
@@ -600,7 +601,7 @@ class CropSimulation(SimulationCore):
                 'A simulation is already running - please wait for it to finish.'))
             return
         field_name = self.page.CBField.currentText()
-        if not field_name or field_name == self.tr('--- Select field ---'):
+        if not field_name or is_placeholder(field_name):
             report_warning(self.tr('Please select a field first.'))
             return
         date_from = self.page.DEFrom.date().toString('yyyy-MM-dd')
@@ -1137,7 +1138,7 @@ class CropSimulation(SimulationCore):
         "needs a background task" territory :class:`_RunSimulationTask`'s
         work is."""
         field_name = self.page.CBInventoryField.currentText()
-        if not field_name or field_name == self.tr('--- Select field ---'):
+        if not field_name or is_placeholder(field_name):
             report_warning(self.tr('Please select a field first.'))
             return
         year = self.page.SBInventoryYear.value()

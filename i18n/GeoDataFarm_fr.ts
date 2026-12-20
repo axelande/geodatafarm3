@@ -189,6 +189,31 @@ puis cliquez sur tous les coins du champ et enfin faites un clic droit n'importe
 4. Appuyez sur « Enregistrer le champ » pour stocker le champ.
 5. Une fois tous les champs ajoutés, appuyez sur « Terminer »</translation>
     </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="135"/>
+        <source>Tick the fields to archive in the list.</source>
+        <translation>Cochez dans la liste les champs à archiver.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="140"/>
+        <source>Archive {names}? Their data stays, and they can be brought back under &quot;Archived fields&quot;.</source>
+        <translation>Archiver {names} ? Leurs données sont conservées, et ils peuvent être rétablis sous &quot;Champs archivés&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="159"/>
+        <source>Archived fields</source>
+        <translation>Champs archivés</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="160"/>
+        <source>No field is archived.</source>
+        <translation>Aucun champ n&apos;est archivé.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="164"/>
+        <source>Bring a field back to the field lists:</source>
+        <translation>Rétablir un champ dans les listes de champs :</translation>
+    </message>
 </context>
 <context>
     <name>AddFieldDialog</name>
@@ -1863,112 +1888,112 @@ L'eau seule aurait permis une estimation de {water_only:.1f} t/ha - c'est le pot
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="1180"/>
         <source>Crop: {crop} - variety: {variety} (planted {planted}, from the planting record)</source>
-        <translation type="unfinished"></translation>
+        <translation>Culture : {crop} - variété : {variety} (semée le {planted}, d&apos;après le semis)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="1185"/>
         <source>Crop: {crop} - variety: {variety} (from the planting record)</source>
-        <translation type="unfinished"></translation>
+        <translation>Culture : {crop} - variété : {variety} (d&apos;après le semis)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2351"/>
         <source>○ Optional (not on file)</source>
-        <translation type="unfinished"></translation>
+        <translation>○ Facultatif (non enregistré)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Timing-risk markers / stress map legend:</source>
-        <translation type="unfinished">Marqueurs de risque de timing / légende de la carte de stress :</translation>
+        <translation>Marqueurs de risque de timing / légende de la carte de stress :</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Low risk</source>
-        <translation type="unfinished">Risque faible</translation>
+        <translation>Risque faible</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Moderate risk</source>
-        <translation type="unfinished">Risque modéré</translation>
+        <translation>Risque modéré</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>High risk</source>
-        <translation type="unfinished">Risque élevé</translation>
+        <translation>Risque élevé</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Unknown (no weather data)</source>
-        <translation type="unfinished">Inconnu (pas de données météo)</translation>
+        <translation>Inconnu (pas de données météo)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Predicted yield:</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendement prévu :</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Low ({minimum:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Faible ({minimum:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>Moyenne</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>High ({maximum:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Élevé ({maximum:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>No estimate</source>
-        <translation type="unfinished"></translation>
+        <translation>Pas d&apos;estimation</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2950"/>
         <source>Predicted yield (darkest green = {max:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendement prévu (vert le plus foncé = {max:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3297"/>
         <source>no weather data available ({reason})</source>
-        <translation type="unfinished"></translation>
+        <translation>aucune donnée météo ({reason})</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3297"/>
         <source>unknown reason</source>
-        <translation type="unfinished"></translation>
+        <translation>raison inconnue</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3316"/>
         <source>the planting record on file is from a different year than the harvest (enable &quot;Allow multi-year crops&quot; to include it)</source>
-        <translation type="unfinished"></translation>
+        <translation>le semis enregistré est d&apos;une autre année que la récolte (cochez « Autoriser les cultures pluriannuelles » pour l&apos;inclure)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3428"/>
         <source>Teach your model - scanning farm</source>
-        <translation type="unfinished"></translation>
+        <translation>Entraîner votre modèle - analyse de l&apos;exploitation</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3490"/>
         <source>(none on file)</source>
-        <translation type="unfinished"></translation>
+        <translation>(rien d&apos;enregistré)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3496"/>
         <source>(unknown)</source>
-        <translation type="unfinished"></translation>
+        <translation>(inconnu)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3619"/>
         <source>{crop} - variety: {variety}</source>
-        <translation type="unfinished"></translation>
+        <translation>{crop} - variété : {variety}</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3623"/>
         <source>{label}: not enough selected examples to fit (need at least 2, got {n}).</source>
-        <translation type="unfinished"></translation>
+        <translation>{label} : pas assez d&apos;exemples sélectionnés pour ajuster (il en faut au moins 2, {n} choisis).</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3634"/>
@@ -1977,17 +2002,21 @@ L'eau seule aurait permis une estimation de {water_only:.1f} t/ha - c'est le pot
   Ky-N: {kyn0:.2f} -&gt; {kyn1:.2f}
   Min relative yield (N floor): {floor0:.2f} -&gt; {floor1:.2f}
   Fit error (sum of squared t/ha): {sse0:.1f} -&gt; {sse1:.1f}</source>
-        <translation type="unfinished"></translation>
+        <translation>{label} - ajusté sur {n} champ(s)/année(s) : {used}
+  Rendement potentiel : {py0:.1f} -&gt; {py1:.1f} t/ha
+  Ky-N : {kyn0:.2f} -&gt; {kyn1:.2f}
+  Rendement relatif minimal (plancher N) : {floor0:.2f} -&gt; {floor1:.2f}
+  Erreur d&apos;ajustement (somme des carrés t/ha) : {sse0:.1f} -&gt; {sse1:.1f}</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3667"/>
         <source>Saved - every field using &quot;{crop}&quot; variety &quot;{variety}&quot; will use these fitted settings from now on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistré - tous les champs en &quot;{crop}&quot;, variété &quot;{variety}&quot;, utiliseront désormais ces réglages ajustés.</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3671"/>
         <source>Fitted crop model settings saved for {crop} / {variety}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Réglages ajustés du modèle de culture enregistrés pour {crop} / {variety}.</translation>
     </message>
 </context>
 <context>
@@ -2285,52 +2314,52 @@ L'eau seule aurait permis une estimation de {water_only:.1f} t/ha - c'est le pot
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="644"/>
         <source>Field map:</source>
-        <translation type="unfinished"></translation>
+        <translation>Carte du champ :</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="646"/>
         <source>Water stress</source>
-        <translation type="unfinished"></translation>
+        <translation>Stress hydrique</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="647"/>
         <source>Total rain + irrigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Pluie + irrigation au total</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="648"/>
         <source>Predicted yield</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendement prévu</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="753"/>
         <source>Teach your model</source>
-        <translation type="unfinished"></translation>
+        <translation>Entraîner votre modèle</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="767"/>
         <source>Allow multi-year crops</source>
-        <translation type="unfinished"></translation>
+        <translation>Autoriser les cultures pluriannuelles</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="769"/>
         <source>Off (default): a field/year is only included if its planting record is from the same calendar year as the harvest - most crops (potatoes included) are replanted every year, so a much older planting record being reused just means no fresher one was ever logged, not that the crop is genuinely still standing from back then. Turn this on only for crops that really can span several years between plantings (e.g. ley/grassland, asparagus) - otherwise those years are silently skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactivé (par défaut) : un champ/une année n&apos;est pris en compte que si le semis date de la même année civile que la récolte - la plupart des cultures (pommes de terre comprises) sont semées chaque année, donc un semis bien plus ancien signifie seulement qu&apos;aucun plus récent n&apos;a été saisi, pas que la culture est encore en place depuis. Activez-le seulement pour les cultures qui peuvent vraiment durer plusieurs années entre deux semis (p. ex. prairies, asperges) - sinon ces années sont ignorées sans avertissement.</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="787"/>
         <source>Variety</source>
-        <translation type="unfinished">Variété</translation>
+        <translation>Variété</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="787"/>
         <source>Limiting factor</source>
-        <translation type="unfinished"></translation>
+        <translation>Facteur limitant</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="824"/>
         <source>Save this fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer cet ajustement</translation>
     </message>
 </context>
 <context>
@@ -2770,6 +2799,154 @@ me contacter à geodatafarm@gmail.com</translation>
         <location filename="../GeoDataFarm.py" line="739"/>
         <source>That operation, at that field on that day is already stored</source>
         <translation>Cette opération, pour ce champ et ce jour, est déjà enregistrée</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="666"/>
+        <source>Update weather data storage</source>
+        <translation>Mettre à jour le stockage des données météo</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="667"/>
+        <source>This farm stores weather and irrigation data in {n} separate tables (one per field and year). GeoDataFarm now keeps them in three tables per year instead.
+
+Move the data now? The old tables are kept until you choose to remove them.</source>
+        <translation>Cette exploitation stocke les données météo et d&apos;irrigation dans {n} tables distinctes (une par champ et par année). GeoDataFarm utilise désormais trois tables par année.
+
+Déplacer les données maintenant ? Les anciennes tables sont conservées jusqu&apos;à ce que vous choisissiez de les supprimer.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="675"/>
+        <source>Moving weather data to the new storage</source>
+        <translation>Déplacement des données météo vers le nouveau stockage</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="696"/>
+        <source>Moved {n} table(s), but {f} could not be moved: {names}. Their data is unchanged.</source>
+        <translation>{n} table(s) déplacée(s), mais {f} n&apos;ont pas pu l&apos;être : {names}. Leurs données sont inchangées.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="702"/>
+        <source>Moved weather data from {n} table(s).</source>
+        <translation>Données météo déplacées depuis {n} table(s).</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="705"/>
+        <source>{n} old weather table(s) belong to fields that no longer exist and were left as they are: {names}</source>
+        <translation>{n} ancienne(s) table(s) météo appartiennent à des champs qui n&apos;existent plus et ont été laissées telles quelles : {names}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="715"/>
+        <source>Remove old weather tables?</source>
+        <translation>Supprimer les anciennes tables météo ?</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="716"/>
+        <source>All data has been copied. Remove the {n} old tables now?
+
+Choose No if another computer still runs an older GeoDataFarm version on this farm.</source>
+        <translation>Toutes les données ont été copiées. Supprimer maintenant les {n} anciennes tables ?
+
+Choisissez Non si un autre ordinateur utilise encore une ancienne version de GeoDataFarm sur cette exploitation.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="723"/>
+        <source>Removed {n} old weather table(s).</source>
+        <translation>{n} ancienne(s) table(s) météo supprimée(s).</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="777"/>
+        <source>You must connect to a farm first</source>
+        <translation>Vous devez d&apos;abord vous connecter à une exploitation</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="832"/>
+        <source>Hjälpredan…</source>
+        <translation>Hjälpredan…</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="835"/>
+        <source>Find product…</source>
+        <translation>Rechercher un produit…</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="933"/>
+        <source>{name} ({number})</source>
+        <translation>{name} ({number})</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="941"/>
+        <source>This product may no longer be used.</source>
+        <translation>Ce produit ne peut plus être utilisé.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="975"/>
+        <source>The Hjälpredan needs these first: {}</source>
+        <translation>Hjälpredan a d&apos;abord besoin de : {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1007"/>
+        <source>Adapted buffer zone: {} m</source>
+        <translation>Zone tampon adaptée : {} m</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1010"/>
+        <source>set by the fixed distance to {}</source>
+        <translation>fixé par la distance fixe à {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1015"/>
+        <source>measured {}</source>
+        <translation>mesuré {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1017"/>
+        <source>rounded to the tabulated {}</source>
+        <translation>arrondi à la valeur de la table {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1038"/>
+        <source>read from the {}% drift-reduction column at {} cm</source>
+        <translation>lu dans la colonne de réduction de dérive de {} % à {} cm</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1041"/>
+        <source>read from the {} spray-quality column</source>
+        <translation>lu dans la colonne de qualité de pulvérisation {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1078"/>
+        <source>These journal fields are required: {}</source>
+        <translation>Ces champs du journal sont obligatoires : {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/exceptions.py" line="23"/>
+        <source>An error occurred while running GeoDataFarm</source>
+        <translation>Une erreur s&apos;est produite dans GeoDataFarm</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/exceptions.py" line="166"/>
+        <source>Failed to load the user interface.</source>
+        <translation>Impossible de charger l&apos;interface.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="548"/>
+        <source>Try again</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="558"/>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="562"/>
+        <source>Open logs</source>
+        <translation>Ouvrir les journaux</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="567"/>
+        <source>Let us know</source>
+        <translation>Nous prévenir</translation>
     </message>
 </context>
 <context>
@@ -4862,6 +5039,16 @@ S'il vous manque des formats, contactez geodatafarm@gmail.com</translation>
         <source>No data were found in the field, are you sure that the data is in the correct field?</source>
         <translation>Aucune donnée trouvée dans le champ, êtes-vous sûr que les données sont dans le bon champ ?</translation>
     </message>
+    <message>
+        <location filename="../import_data/handle_text_data.py" line="380"/>
+        <source>Select a date and time column before previewing a time shift.</source>
+        <translation>Choisissez une colonne de date et heure avant de prévisualiser un décalage horaire.</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_text_data.py" line="407"/>
+        <source>--- Select field ---</source>
+        <translation>--- Sélectionner un champ ---</translation>
+    </message>
 </context>
 <context>
     <name>IrrigationHandler</name>
@@ -4988,28 +5175,29 @@ Are you sure that id, username and password was correct?</source>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="79"/>
         <source>Could not add/style layer for column &quot;{col}&quot; in {tbl}, skipping it: {err}</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d&apos;ajouter ou de styliser la couche de la colonne &quot;{col}&quot; dans {tbl}, elle est ignorée : {err}</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="171"/>
         <source>The task &quot;{task}&quot; does not overlap any of your fields (e.g. near {lat}, {lon}). Check that the field it belongs to has been added, and that its boundary covers that area.</source>
-        <translation type="unfinished"></translation>
+        <translation>La tâche &quot;{task}&quot; ne recouvre aucun de vos champs (p. ex. près de {lat}, {lon}). Vérifiez que le champ auquel elle appartient a été ajouté et que sa limite couvre cette zone.</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="615"/>
         <source>Fertilizer nutrient</source>
-        <translation type="unfinished"></translation>
+        <translation>Élément fertilisant</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="615"/>
         <source>Which nutrient does this import represent?
 (one product per spreading pass, so this applies to every field/date selected below)</source>
-        <translation type="unfinished"></translation>
+        <translation>Quel élément fertilisant cet import représente-t-il ?
+(un produit par passage d&apos;épandage, cela s&apos;applique donc à tous les champs/dates choisis ci-dessous)</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="664"/>
         <source>A table for &quot;{field}&quot; ({date}) already exists, skipping it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une table pour &quot;{field}&quot; ({date}) existe déjà, elle est ignorée.</translation>
     </message>
 </context>
 <context>
@@ -5301,6 +5489,56 @@ Are you sure that id, username and password was correct?</source>
         <location filename="../support_scripts/generate_reports.py" line="343"/>
         <source>Operation</source>
         <translation>Opération</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="165"/>
+        <source>No journal fields are configured for spraying.</source>
+        <translation>Aucun champ de journal n&apos;est configuré pour les traitements.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="171"/>
+        <source>GeoDataFarm_spraying_journal</source>
+        <translation>GeoDataFarm_journal_traitements</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="173"/>
+        <source>per_{}</source>
+        <translation>per_{}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="176"/>
+        <source>Spraying journal</source>
+        <translation>Registre phytosanitaire</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="181"/>
+        <source>* Required by the journal configuration - an empty cell is a gap in the documentation.</source>
+        <translation>* Obligatoire selon la configuration du journal - une cellule vide est un trou dans la documentation.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="190"/>
+        <source>The spraying journal was written to {}</source>
+        <translation>Le journal des traitements a été enregistré dans {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="218"/>
+        <source>(no field recorded)</source>
+        <translation>(aucune parcelle indiquée)</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="219"/>
+        <source>(no crop recorded)</source>
+        <translation>(aucune culture indiquée)</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="308"/>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="309"/>
+        <source>Crop</source>
+        <translation>Culture</translation>
     </message>
 </context>
 <context>
@@ -5637,7 +5875,7 @@ Are you sure that id, username and password was correct?</source>
     <message>
         <location filename="../import_data/save_fertilizing_data.py" line="32"/>
         <source>Nutrient</source>
-        <translation type="unfinished"></translation>
+        <translation>Nutriment</translation>
     </message>
 </context>
 <context>
@@ -6512,7 +6750,7 @@ Are you sure that id, username and password was correct?</source>
     <message>
         <location filename="../support_scripts/find_iso_field.py" line="164"/>
         <source>This overlaps the already-added field &quot;{name}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Ceci recouvre le champ déjà ajouté &quot;{name}&quot;</translation>
     </message>
 </context>
 <context>
@@ -6556,6 +6794,904 @@ Are you sure that id, username and password was correct?</source>
         <location filename="../database_scripts/login_guard.py" line="1"/>
         <source>That was the last attempt: the server now blocks your internet address for a while. Wait at least {min} minutes before trying again.</source>
         <translation>C'était le dernier essai : le serveur bloque maintenant votre adresse internet pendant un moment. Attendez au moins {min} minutes avant de réessayer.</translation>
+    </message>
+</context>
+<context>
+    <name>ImportXmlBin</name>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="80"/>
+        <source>Could not add/style layer for column &quot;{col}&quot; in {tbl}, skipping it: {err}</source>
+        <translation>Impossible d&apos;ajouter ou de styliser la couche de la colonne &quot;{col}&quot; dans {tbl}, elle est ignorée : {err}</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="113"/>
+        <source>Open a folder</source>
+        <translation>Ouvrir un dossier</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="168"/>
+        <source>The task &quot;{task}&quot; does not overlap any of your fields (e.g. near {lat}, {lon}). Check that the field it belongs to has been added, and that its boundary covers that area.</source>
+        <translation>La tâche &quot;{task}&quot; ne recouvre aucun de vos champs (p. ex. près de {lat}, {lon}). Vérifiez que le champ auquel elle appartient a été ajouté et que sa limite couvre cette zone.</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>Get more info</source>
+        <translation>Obtenir plus d&apos;informations</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>Task name</source>
+        <translation>Nom de la tâche</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>File name</source>
+        <translation>Nom du fichier</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="210"/>
+        <source>You need to select at least one of the tasks</source>
+        <translation>Vous devez sélectionner au moins une des tâches</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>To include</source>
+        <translation>À inclure</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>Field</source>
+        <translation>Champ</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="251"/>
+        <source>Crops</source>
+        <translation>Cultures</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="315"/>
+        <source>No row selected!</source>
+        <translation>Aucune ligne sélectionnée !</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="356"/>
+        <source>Column name</source>
+        <translation>Nom de la colonne</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="357"/>
+        <source>Mean value</source>
+        <translation>Valeur moyenne</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="358"/>
+        <source>Min value</source>
+        <translation>Valeur minimale</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="359"/>
+        <source>Max value</source>
+        <translation>Valeur maximale</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="360"/>
+        <source>Unit</source>
+        <translation>Unité</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="361"/>
+        <source>Scale</source>
+        <translation>Échelle</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="468"/>
+        <source>--- Select field ---</source>
+        <translation>--- Sélectionner un champ ---</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="469"/>
+        <source>You need to select a crop</source>
+        <translation>Vous devez sélectionner une culture</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="473"/>
+        <source>--- Select crop ---</source>
+        <translation>--- Sélectionner une culture ---</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="505"/>
+        <source>Error</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="505"/>
+        <source>The number must only contain numbers and .</source>
+        <translation>Le nombre ne doit contenir que des chiffres et un point.</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="557"/>
+        <source>Fertilizer nutrient</source>
+        <translation>Élément fertilisant</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="558"/>
+        <source>Which nutrient does this import represent?
+(one product per spreading pass, so this applies to every field/date selected below)</source>
+        <translation>Quel élément fertilisant cet import représente-t-il ?
+(un produit par passage d&apos;épandage, cela s&apos;applique donc à tous les champs/dates choisis ci-dessous)</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="605"/>
+        <source>A table for &quot;{field}&quot; ({date}) already exists, skipping it.</source>
+        <translation>Une table pour &quot;{field}&quot; ({date}) existe déjà, elle est ignorée.</translation>
+    </message>
+</context>
+<context>
+    <name>FindIsoField</name>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="97"/>
+        <source>Open a taskdata</source>
+        <translation>Ouvrir un taskdata</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="111"/>
+        <source>No partfields contour was found in the taskdata.xml</source>
+        <translation>Aucun contour de partfield n&apos;a été trouvé dans le taskdata.xml</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="164"/>
+        <source>This overlaps the already-added field &quot;{name}&quot;</source>
+        <translation>Ceci recouvre le champ déjà ajouté &quot;{name}&quot;</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="490"/>
+        <source>Field name already exist, please select a new name</source>
+        <translation>Ce nom de champ existe déjà, veuillez en choisir un autre</translation>
+    </message>
+</context>
+<context>
+    <name>FindShapeField</name>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="57"/>
+        <source>Open a shapefile</source>
+        <translation>Ouvrir un shapefile</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="77"/>
+        <source>name</source>
+        <translation>nom</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="230"/>
+        <source>The selected shape is not a polygon</source>
+        <translation>La forme sélectionnée n&apos;est pas un polygone</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="250"/>
+        <source>Field name already exist, please select a new name</source>
+        <translation>Ce nom de champ existe déjà, veuillez en choisir un autre</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="260"/>
+        <source>The shape consisted of {n} separate parts and was saved as {n} fields: {names}</source>
+        <translation>La forme comportait {n} parties distinctes et a été enregistrée en {n} champs : {names}</translation>
+    </message>
+</context>
+<context>
+    <name>HjalpredanClient</name>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="144"/>
+        <source>Could not reach the Hjälpredan service: {}</source>
+        <translation>Impossible de joindre le service Hjälpredan : {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="149"/>
+        <source>The Hjälpredan rejected those values.</source>
+        <translation>Hjälpredan a refusé ces valeurs.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="152"/>
+        <source>The Hjälpredan service answered {}.</source>
+        <translation>Le service Hjälpredan a répondu {}.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="157"/>
+        <source>The Hjälpredan service sent something that was not JSON.</source>
+        <translation>Le service Hjälpredan a envoyé autre chose que du JSON.</translation>
+    </message>
+</context>
+<context>
+    <name>PesticideClient</name>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="158"/>
+        <source>Could not reach the product register: {}</source>
+        <translation>Impossible de joindre le registre des produits : {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="161"/>
+        <source>The product register answered {}.</source>
+        <translation>Le registre des produits a répondu {}.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="166"/>
+        <source>The product register sent something that was not JSON.</source>
+        <translation>Le registre des produits a envoyé autre chose que du JSON.</translation>
+    </message>
+</context>
+<context>
+    <name>JournalFieldsDialog</name>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="71"/>
+        <source>Journal fields</source>
+        <translation>Champs du cahier</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="75"/>
+        <source>These are the fields the manual form asks for and the journal report prints, for this farm. Start from a template that matches your national requirements, then switch off what you do not need and add what your own sprayer does.</source>
+        <translation>Voici les champs que le formulaire demande et que le rapport du journal imprime, pour cette exploitation. Partez d&apos;un modèle conforme à vos exigences nationales, désactivez ce dont vous n&apos;avez pas besoin et ajoutez ce que fait votre propre pulvérisateur.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="84"/>
+        <source>Operation:</source>
+        <translation>Opération :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="90"/>
+        <source>Template:</source>
+        <translation>Modèle :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="93"/>
+        <source>Reset to template</source>
+        <translation>Réinitialiser au modèle</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="97"/>
+        <source>Resetting restores that template&apos;s own fields and ordering. Fields you added yourself are kept and moved to the end.</source>
+        <translation>La réinitialisation rétablit les champs et l&apos;ordre du modèle. Les champs que vous avez ajoutés sont conservés et placés à la fin.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Use</source>
+        <translation>Utiliser</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Field</source>
+        <translation>Champ</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Stored as</source>
+        <translation>Enregistré sous</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Unit</source>
+        <translation>Unité</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Choices</source>
+        <translation>Choix</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="108"/>
+        <source>Required</source>
+        <translation>Obligatoire</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="108"/>
+        <source>Remember</source>
+        <translation>Mémoriser</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="116"/>
+        <source>Choices are separated by commas, and an empty one (a leading comma) is the &quot;not answered yet&quot; entry. &quot;Remember&quot; offers what you entered before as a drop-down you can still type over. &quot;Stored as&quot; is the database key - it is fixed once a field has been used, so renaming a field keeps its history.</source>
+        <translation>Les choix sont séparés par des virgules, et un choix vide (une virgule au début) signifie &quot;pas encore répondu&quot;. &quot;Mémoriser&quot; propose ce que vous avez saisi auparavant dans une liste que vous pouvez toujours remplacer. &quot;Enregistré sous&quot; est la clé dans la base de données - elle est figée dès que le champ a servi, donc renommer un champ conserve son historique.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="127"/>
+        <source>▲ Move up</source>
+        <translation>▲ Monter</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="128"/>
+        <source>▼ Move down</source>
+        <translation>▼ Descendre</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="129"/>
+        <source>+ Add field</source>
+        <translation>+ Ajouter un champ</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="130"/>
+        <source>− Remove field</source>
+        <translation>− Supprimer le champ</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="137"/>
+        <source>Country:</source>
+        <translation>Pays :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="143"/>
+        <source>Default operator:</source>
+        <translation>Applicateur par défaut :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="145"/>
+        <source>Name of whoever usually sprays</source>
+        <translation>Nom de la personne qui traite d&apos;habitude</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="149"/>
+        <source>The country decides which national rulesets are offered above, and whether tools that are one country&apos;s law - the Swedish Hjälpredan, for one - are offered at all. It is not taken from the QGIS language: plenty of farms run QGIS in English, and a language is not a jurisdiction.
+The operator is filled in automatically on new entries, together with the place of application and the treated area, which are both read from the selected field. You can always type over them.</source>
+        <translation>Le pays détermine quelles réglementations nationales sont proposées ci-dessus, et si des outils propres au droit d&apos;un pays - comme la Hjälpredan suédoise - sont proposés. Il n&apos;est pas déduit de la langue de QGIS : beaucoup d&apos;exploitations utilisent QGIS en anglais, et une langue n&apos;est pas une juridiction.
+L&apos;applicateur est rempli automatiquement sur les nouvelles saisies, avec le lieu d&apos;application et la surface traitée, tous deux lus depuis le champ sélectionné. Vous pouvez toujours les remplacer.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="164"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="165"/>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="269"/>
+        <source>Replace the built-in fields for this operation with the template&apos;s? Fields you added yourself are kept.</source>
+        <translation>Remplacer les champs intégrés de cette opération par ceux du modèle ? Les champs que vous avez ajoutés sont conservés.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="300"/>
+        <source>Stored in its own column on the operation table.</source>
+        <translation>Enregistré dans sa propre colonne de la table de l&apos;opération.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="302"/>
+        <source>Stored in the row&apos;s &quot;extra&quot; JSON column.</source>
+        <translation>Enregistré dans la colonne JSON &quot;extra&quot; de la ligne.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="314"/>
+        <source>Offer what was entered here before, as a drop-down you can still type over. Ignored on dates and fixed choice lists, which already are a shortlist.</source>
+        <translation>Proposer ce qui a été saisi ici auparavant, dans une liste que vous pouvez toujours remplacer. Sans effet sur les dates et les listes de choix fixes, qui sont déjà une liste courte.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="378"/>
+        <source>New field</source>
+        <translation>Nouveau champ</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="395"/>
+        <source>This field comes from the template. Clear its &quot;Use&quot; box to hide it instead - that keeps anything already recorded in it.</source>
+        <translation>Ce champ vient du modèle. Décochez plutôt &quot;Utiliser&quot; pour le masquer - ce qui y est déjà enregistré est ainsi conservé.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="416"/>
+        <source>Two fields on {op} would be stored under the same name: {keys}. Rename one of them.</source>
+        <translation>Deux champs de {op} seraient enregistrés sous le même nom : {keys}. Renommez l&apos;un d&apos;eux.</translation>
+    </message>
+</context>
+<context>
+    <name>PesticideSearchDialog</name>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="64"/>
+        <source>Find plant protection product</source>
+        <translation>Rechercher un produit phytosanitaire</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="69"/>
+        <source>Search:</source>
+        <translation>Rechercher :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="72"/>
+        <source>Product name or registration number</source>
+        <translation>Nom du produit ou numéro d&apos;autorisation</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="74"/>
+        <source>Purpose:</source>
+        <translation>Usage :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="77"/>
+        <source>Show:</source>
+        <translation>Afficher :</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="100"/>
+        <source>Select a product to see what the register holds for it.</source>
+        <translation>Choisissez un produit pour voir ce que le registre contient à son sujet.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="122"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="123"/>
+        <source>Use this product</source>
+        <translation>Utiliser ce produit</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="157"/>
+        <source>Any</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="216"/>
+        <source>also sold as {}</source>
+        <translation>aussi vendu sous {}</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="222"/>
+        <source>No product register for this country yet.</source>
+        <translation>Pas encore de registre des produits pour ce pays.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="224"/>
+        <source>Nothing matched. Try fewer letters, or allow withdrawn products.</source>
+        <translation>Aucun résultat. Essayez moins de lettres, ou incluez les produits retirés.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="227"/>
+        <source>{} shown - narrow the search to see the rest.</source>
+        <translation>{} affichés - affinez la recherche pour voir le reste.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="228"/>
+        <source>{} found.</source>
+        <translation>{} trouvés.</translation>
+    </message>
+</context>
+<context>
+    <name>JournalFields</name>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>0</source>
+        <translation>0</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>25</source>
+        <translation>25</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>40</source>
+        <translation>40</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>50</source>
+        <translation>50</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>60</source>
+        <translation>60</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>75</source>
+        <translation>75</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>90</source>
+        <translation>90</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>95</source>
+        <translation>95</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>99</source>
+        <translation>99</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Adapted buffer zone - distance</source>
+        <translation>Zone tampon adaptée - distance</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Adapted buffer zone - object</source>
+        <translation>Zone tampon adaptée - objet</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Average Rx</source>
+        <translation>Rx moyen</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Boom height</source>
+        <translation>Hauteur de rampe</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Clay</source>
+        <translation>Argile</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Coarse</source>
+        <translation>Grosse</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Consideration</source>
+        <translation>Prise en compte</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Crop or situation (EPPO code)</source>
+        <translation>Culture ou situation (code OEPP)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Dense</source>
+        <translation>Dense</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Depth</source>
+        <translation>Profondeur</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Dose</source>
+        <translation>Dose</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drift reduction class</source>
+        <translation>Classe de réduction de dérive</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drift reduction class (orchard)</source>
+        <translation>Classe de réduction de dérive (verger)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drinking water well</source>
+        <translation>Puits d&apos;eau potable</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Field</source>
+        <translation>Champ</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fine</source>
+        <translation>Fine</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fixed buffer zone - distance</source>
+        <translation>Zone tampon fixe - distance</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fixed buffer zone - object</source>
+        <translation>Zone tampon fixe - objet</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Flowering vegetation</source>
+        <translation>Végétation en fleurs</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Foliage (orchard)</source>
+        <translation>Feuillage (verger)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Forest</source>
+        <translation>Forêt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fruit growing</source>
+        <translation>Arboriculture fruitière</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fungi</source>
+        <translation>Champignons</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>General</source>
+        <translation>Générale</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Golf course</source>
+        <translation>Golf</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Growth regulation</source>
+        <translation>Régulation de croissance</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Growth stage (BBCH)</source>
+        <translation>Stade de développement (BBCH)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Harvest date</source>
+        <translation>Date de récolte</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Humus</source>
+        <translation>Humus</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Insects</source>
+        <translation>Insectes</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>K</source>
+        <translation>K</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Label maximum dose</source>
+        <translation>Dose maximale de l&apos;étiquette</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Medium</source>
+        <translation>Moyenne</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Mg</source>
+        <translation>Mg</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Na</source>
+        <translation>Na</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>No</source>
+        <translation>Non</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nothing requiring a fixed distance</source>
+        <translation>Rien qui exige une distance fixe</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nozzle type</source>
+        <translation>Type de buse</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nutrient</source>
+        <translation>Nutriment</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Open ditch or drain</source>
+        <translation>Fossé ouvert ou drain</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Operator</source>
+        <translation>Opérateur</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Other</source>
+        <translation>Autre</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>P</source>
+        <translation>P</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Place of application</source>
+        <translation>Lieu d&apos;application</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Plant protection product</source>
+        <translation>Produit phytopharmaceutique</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Pre-harvest interval</source>
+        <translation>Délai avant récolte</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Pressure</source>
+        <translation>Pression</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Purpose of the treatment</source>
+        <translation>But du traitement</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Rate</source>
+        <translation>Dose</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Registration number</source>
+        <translation>Numéro d&apos;autorisation</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Seed rate</source>
+        <translation>Densité de semis</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sowing depth</source>
+        <translation>Profondeur de semis</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Spacing</source>
+        <translation>Écartement</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sparse</source>
+        <translation>Clairsemé</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Special</source>
+        <translation>Particulière</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Spray quality</source>
+        <translation>Qualité de pulvérisation</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sprayer</source>
+        <translation>Pulvérisateur</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Temperature</source>
+        <translation>Température</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Time of day</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Total yield</source>
+        <translation>Rendement total</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Treated area</source>
+        <translation>Surface traitée</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Type of use</source>
+        <translation>Type d&apos;usage</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Variety</source>
+        <translation>Variété</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Water volume</source>
+        <translation>Volume de bouillie</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Watercourse or lake</source>
+        <translation>Cours d&apos;eau ou lac</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Weeds</source>
+        <translation>Adventices</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Wind direction</source>
+        <translation>Direction du vent</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Wind speed</source>
+        <translation>Vitesse du vent</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Yes</source>
+        <translation>Oui</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Yield</source>
+        <translation>Rendement</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>pH (0-14)</source>
+        <translation>pH (0-14)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Generic (no national requirements)</source>
+        <translation>Générique (sans exigences nationales)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sweden - Jordbruksverket 2026</source>
+        <translation>Suède - Jordbruksverket 2026</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Not set</source>
+        <translation>Non défini</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sweden</source>
+        <translation>Suède</translation>
     </message>
 </context>
 </TS>

@@ -187,6 +187,31 @@ När du har lagt till alla dina fält välj &quot;klar&quot;</translation>
  Traceback: {t}</source>
         <translation>Följande fel: {m} inträffade, här: {t}</translation>
     </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="135"/>
+        <source>Tick the fields to archive in the list.</source>
+        <translation>Kryssa i fälten som ska arkiveras i listan.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="140"/>
+        <source>Archive {names}? Their data stays, and they can be brought back under &quot;Archived fields&quot;.</source>
+        <translation>Arkivera {names}? Deras data finns kvar, och de kan tas tillbaka under &quot;Arkiverade fält&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="159"/>
+        <source>Archived fields</source>
+        <translation>Arkiverade fält</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="160"/>
+        <source>No field is archived.</source>
+        <translation>Inget fält är arkiverat.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/add_field.py" line="164"/>
+        <source>Bring a field back to the field lists:</source>
+        <translation>Ta tillbaka ett fält till fältlistorna:</translation>
+    </message>
 </context>
 <context>
     <name>AddFieldDialog</name>
@@ -249,7 +274,7 @@ När du har lagt till alla dina fält välj &quot;klar&quot;</translation>
     <message>
         <location filename="../database_scripts/mean_analyse.py" line="719"/>
         <source>No coordinates were found, did you mark the field on the canvas?</source>
-        <translation></translation>
+        <translation>Inga coordinater kunde hittas, markerade du fältetet på kartan?</translation>
     </message>
     <message>
         <location filename="../database_scripts/mean_analyse.py" line="240"/>
@@ -1866,107 +1891,107 @@ Enbart vatten hade tillåtit en uppskattning på {water_only:.1f} t/ha - kalium 
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="1180"/>
         <source>Crop: {crop} - variety: {variety} (planted {planted}, from the planting record)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gröda: {crop} - sort: {variety} (sådd {planted}, från sådden)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="1185"/>
         <source>Crop: {crop} - variety: {variety} (from the planting record)</source>
-        <translation type="unfinished"></translation>
+        <translation>Gröda: {crop} - sort: {variety} (från sådden)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2351"/>
         <source>○ Optional (not on file)</source>
-        <translation type="unfinished"></translation>
+        <translation>○ Valfritt (inte registrerat)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Timing-risk markers / stress map legend:</source>
-        <translation type="unfinished">Markörer för timingrisk / förklaring till stresskartan:</translation>
+        <translation>Markörer för timingrisk / förklaring till stresskartan:</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Low risk</source>
-        <translation type="unfinished">Låg risk</translation>
+        <translation>Låg risk</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Moderate risk</source>
-        <translation type="unfinished">Måttlig risk</translation>
+        <translation>Måttlig risk</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>High risk</source>
-        <translation type="unfinished">Hög risk</translation>
+        <translation>Hög risk</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2884"/>
         <source>Unknown (no weather data)</source>
-        <translation type="unfinished">Okänt (ingen väderdata)</translation>
+        <translation>Okänt (ingen väderdata)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Predicted yield:</source>
-        <translation type="unfinished"></translation>
+        <translation>Beräknad skörd:</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Low ({minimum:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Låg ({minimum:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>Medium</source>
-        <translation type="unfinished"></translation>
+        <translation>Medel</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>High ({maximum:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Hög ({maximum:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2899"/>
         <source>No estimate</source>
-        <translation type="unfinished"></translation>
+        <translation>Ingen uppskattning</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="2950"/>
         <source>Predicted yield (darkest green = {max:.1f} t/ha)</source>
-        <translation type="unfinished"></translation>
+        <translation>Beräknad skörd (mörkast grön = {max:.1f} t/ha)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3297"/>
         <source>no weather data available ({reason})</source>
-        <translation type="unfinished"></translation>
+        <translation>ingen väderdata ({reason})</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3297"/>
         <source>unknown reason</source>
-        <translation type="unfinished"></translation>
+        <translation>okänd orsak</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3316"/>
         <source>the planting record on file is from a different year than the harvest (enable &quot;Allow multi-year crops&quot; to include it)</source>
-        <translation type="unfinished"></translation>
+        <translation>den registrerade sådden är från ett annat år än skörden (kryssa i &quot;Tillåt fleråriga grödor&quot; för att ta med den)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3490"/>
         <source>(none on file)</source>
-        <translation type="unfinished"></translation>
+        <translation>(inget registrerat)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3496"/>
         <source>(unknown)</source>
-        <translation type="unfinished"></translation>
+        <translation>(okänt)</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3619"/>
         <source>{crop} - variety: {variety}</source>
-        <translation type="unfinished"></translation>
+        <translation>{crop} - sort: {variety}</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3623"/>
         <source>{label}: not enough selected examples to fit (need at least 2, got {n}).</source>
-        <translation type="unfinished"></translation>
+        <translation>{label}: för få valda exempel för en anpassning (minst 2 behövs, {n} valda).</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3634"/>
@@ -1975,17 +2000,21 @@ Enbart vatten hade tillåtit en uppskattning på {water_only:.1f} t/ha - kalium 
   Ky-N: {kyn0:.2f} -&gt; {kyn1:.2f}
   Min relative yield (N floor): {floor0:.2f} -&gt; {floor1:.2f}
   Fit error (sum of squared t/ha): {sse0:.1f} -&gt; {sse1:.1f}</source>
-        <translation type="unfinished"></translation>
+        <translation>{label} - anpassad från {n} fält/år: {used}
+  Potentiell skörd: {py0:.1f} -&gt; {py1:.1f} t/ha
+  Ky-N: {kyn0:.2f} -&gt; {kyn1:.2f}
+  Lägsta relativa skörd (N-golv): {floor0:.2f} -&gt; {floor1:.2f}
+  Anpassningsfel (kvadratsumma t/ha): {sse0:.1f} -&gt; {sse1:.1f}</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3667"/>
         <source>Saved - every field using &quot;{crop}&quot; variety &quot;{variety}&quot; will use these fitted settings from now on.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sparat - alla fält med &quot;{crop}&quot; av sorten &quot;{variety}&quot; använder de anpassade inställningarna från och med nu.</translation>
     </message>
     <message>
         <location filename="../database_scripts/crop_simulation.py" line="3671"/>
         <source>Fitted crop model settings saved for {crop} / {variety}.</source>
-        <translation type="unfinished"></translation>
+        <translation>Anpassade inställningar för grödmodellen sparade för {crop} / {variety}.</translation>
     </message>
 </context>
 <context>
@@ -2288,47 +2317,47 @@ Enbart vatten hade tillåtit en uppskattning på {water_only:.1f} t/ha - kalium 
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="644"/>
         <source>Field map:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fältkarta:</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="646"/>
         <source>Water stress</source>
-        <translation type="unfinished"></translation>
+        <translation>Vattenstress</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="647"/>
         <source>Total rain + irrigation</source>
-        <translation type="unfinished"></translation>
+        <translation>Totalt regn + bevattning</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="648"/>
         <source>Predicted yield</source>
-        <translation type="unfinished"></translation>
+        <translation>Beräknad skörd</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="767"/>
         <source>Allow multi-year crops</source>
-        <translation type="unfinished"></translation>
+        <translation>Tillåt fleråriga grödor</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="769"/>
         <source>Off (default): a field/year is only included if its planting record is from the same calendar year as the harvest - most crops (potatoes included) are replanted every year, so a much older planting record being reused just means no fresher one was ever logged, not that the crop is genuinely still standing from back then. Turn this on only for crops that really can span several years between plantings (e.g. ley/grassland, asparagus) - otherwise those years are silently skipped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Av (förval): ett fält och år tas bara med om sådden är från samma kalenderår som skörden - de flesta grödor (även potatis) sås varje år, så en mycket äldre sådd betyder bara att ingen nyare har registrerats, inte att grödan verkligen står kvar sedan dess. Slå på det här bara för grödor som verkligen kan stå flera år mellan sådderna (t.ex. vall, sparris) - annars hoppas de åren över utan att det syns.</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="787"/>
         <source>Variety</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparat</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="787"/>
         <source>Limiting factor</source>
-        <translation type="unfinished"></translation>
+        <translation>Begränsande faktor</translation>
     </message>
     <message>
         <location filename="../widgets/crop_simulation_page.py" line="824"/>
         <source>Save this fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Spara anpassningen</translation>
     </message>
 </context>
 <context>
@@ -2674,7 +2703,17 @@ This script updates the polygons geometry into
 This is only tested with a Miedema Sctrual potato planter,
 if you have any problems do not hesitate to
 contact me at geodatafarm@gmail.com</source>
-        <translation></translation>
+        <translation>GeoDataFarm gör automatiskt om punktdata till
+polygoner (utom för skördedata). Polygonerna
+skapas med en Delaunay-triangulering, som inte
+förstår begreppet &quot;rader&quot;.
+
+Det här skriptet gör om polygonernas geometri till
+&quot;rader&quot;. Det kan ta några minuter!
+
+Det är bara provat med en Miedema Structural potatissättare.
+Om du får problem, hör gärna av dig till
+geodatafarm@gmail.com</translation>
     </message>
 </context>
 <context>
@@ -2758,6 +2797,154 @@ contact me at geodatafarm@gmail.com</source>
         <location filename="../GeoDataFarm.py" line="739"/>
         <source>That operation, at that field on that day is already stored</source>
         <translation>Den åtgärden, på det fältet den dagen, är redan lagrad</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="666"/>
+        <source>Update weather data storage</source>
+        <translation>Uppdatera lagringen av väderdata</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="667"/>
+        <source>This farm stores weather and irrigation data in {n} separate tables (one per field and year). GeoDataFarm now keeps them in three tables per year instead.
+
+Move the data now? The old tables are kept until you choose to remove them.</source>
+        <translation>Den här gården sparar väder- och bevattningsdata i {n} separata tabeller (en per fält och år). GeoDataFarm använder nu i stället tre tabeller per år.
+
+Flytta datan nu? De gamla tabellerna finns kvar tills du väljer att ta bort dem.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="675"/>
+        <source>Moving weather data to the new storage</source>
+        <translation>Flyttar väderdata till den nya lagringen</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="696"/>
+        <source>Moved {n} table(s), but {f} could not be moved: {names}. Their data is unchanged.</source>
+        <translation>{n} tabell(er) flyttades, men {f} kunde inte flyttas: {names}. Deras data är oförändrad.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="702"/>
+        <source>Moved weather data from {n} table(s).</source>
+        <translation>Väderdata flyttad från {n} tabell(er).</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="705"/>
+        <source>{n} old weather table(s) belong to fields that no longer exist and were left as they are: {names}</source>
+        <translation>{n} gamla vädertabell(er) hör till fält som inte längre finns och lämnades orörda: {names}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="715"/>
+        <source>Remove old weather tables?</source>
+        <translation>Ta bort gamla vädertabeller?</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="716"/>
+        <source>All data has been copied. Remove the {n} old tables now?
+
+Choose No if another computer still runs an older GeoDataFarm version on this farm.</source>
+        <translation>All data har kopierats. Ta bort de {n} gamla tabellerna nu?
+
+Välj Nej om en annan dator fortfarande kör en äldre GeoDataFarm-version på den här gården.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="723"/>
+        <source>Removed {n} old weather table(s).</source>
+        <translation>{n} gamla vädertabell(er) borttagna.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="777"/>
+        <source>You must connect to a farm first</source>
+        <translation>Du måste ansluta till en gård först</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="832"/>
+        <source>Hjälpredan…</source>
+        <translation>Hjälpredan…</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="835"/>
+        <source>Find product…</source>
+        <translation>Hitta produkt…</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="933"/>
+        <source>{name} ({number})</source>
+        <translation>{name} ({number})</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="941"/>
+        <source>This product may no longer be used.</source>
+        <translation>Den här produkten får inte längre användas.</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="975"/>
+        <source>The Hjälpredan needs these first: {}</source>
+        <translation>Hjälpredan behöver först: {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1007"/>
+        <source>Adapted buffer zone: {} m</source>
+        <translation>Anpassat skyddsavstånd: {} m</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1010"/>
+        <source>set by the fixed distance to {}</source>
+        <translation>bestämt av det fasta avståndet till {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1015"/>
+        <source>measured {}</source>
+        <translation>mätt {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1017"/>
+        <source>rounded to the tabulated {}</source>
+        <translation>avrundat till tabellens {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1038"/>
+        <source>read from the {}% drift-reduction column at {} cm</source>
+        <translation>avläst i kolumnen för {} % avdriftsreduktion vid {} cm</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1041"/>
+        <source>read from the {} spray-quality column</source>
+        <translation>avläst i kolumnen för sprutkvalitet {}</translation>
+    </message>
+    <message>
+        <location filename="../GeoDataFarm.py" line="1078"/>
+        <source>These journal fields are required: {}</source>
+        <translation>De här journalfälten är obligatoriska: {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/exceptions.py" line="23"/>
+        <source>An error occurred while running GeoDataFarm</source>
+        <translation>Ett fel uppstod i GeoDataFarm</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/exceptions.py" line="166"/>
+        <source>Failed to load the user interface.</source>
+        <translation>Kunde inte ladda användargränssnittet.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="548"/>
+        <source>Try again</source>
+        <translation>Försök igen</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="558"/>
+        <source>Details</source>
+        <translation>Detaljer</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="562"/>
+        <source>Open logs</source>
+        <translation>Öppna loggar</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/notifier/notifier.py" line="567"/>
+        <source>Let us know</source>
+        <translation>Meddela oss</translation>
     </message>
 </context>
 <context>
@@ -2885,7 +3072,7 @@ contact me at geodatafarm@gmail.com</source>
     <message>
         <location filename="../GeoDataFarm_dockwidget_base.ui" line="2119"/>
         <source>20</source>
-        <translation></translation>
+        <translation>20</translation>
     </message>
     <message>
         <location filename="../GeoDataFarm_dockwidget_base.ui" line="2082"/>
@@ -4851,6 +5038,16 @@ Om du saknar något skriv ett mail till: geodatafarm@gmail.com</translation>
         <source> rows were skipped since the row did not match the heading.</source>
         <translation> rader hoppades över då antalet columner inte matachade den översta radens antal.</translation>
     </message>
+    <message>
+        <location filename="../import_data/handle_text_data.py" line="380"/>
+        <source>Select a date and time column before previewing a time shift.</source>
+        <translation>Välj en kolumn med datum och tid innan du förhandsgranskar en tidsförskjutning.</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_text_data.py" line="407"/>
+        <source>--- Select field ---</source>
+        <translation>--- Välj fält ---</translation>
+    </message>
 </context>
 <context>
     <name>IrrigationHandler</name>
@@ -4976,28 +5173,29 @@ Are you sure that id, username and password was correct?</source>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="79"/>
         <source>Could not add/style layer for column &quot;{col}&quot; in {tbl}, skipping it: {err}</source>
-        <translation type="unfinished"></translation>
+        <translation>Kunde inte lägga till eller formatera lagret för kolumnen &quot;{col}&quot; i {tbl}, den hoppas över: {err}</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="171"/>
         <source>The task &quot;{task}&quot; does not overlap any of your fields (e.g. near {lat}, {lon}). Check that the field it belongs to has been added, and that its boundary covers that area.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uppgiften &quot;{task}&quot; överlappar inget av dina fält (t.ex. nära {lat}, {lon}). Kontrollera att fältet den hör till är tillagt och att dess gräns täcker området.</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="615"/>
         <source>Fertilizer nutrient</source>
-        <translation type="unfinished"></translation>
+        <translation>Näringsämne i gödseln</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="615"/>
         <source>Which nutrient does this import represent?
 (one product per spreading pass, so this applies to every field/date selected below)</source>
-        <translation type="unfinished"></translation>
+        <translation>Vilket näringsämne gäller importen?
+(en produkt per spridning, så det gäller alla fält och datum som väljs nedan)</translation>
     </message>
     <message>
         <location filename="../import_data/handle_iso11783.py" line="664"/>
         <source>A table for &quot;{field}&quot; ({date}) already exists, skipping it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Det finns redan en tabell för &quot;{field}&quot; ({date}), den hoppas över.</translation>
     </message>
 </context>
 <context>
@@ -5289,6 +5487,56 @@ inträffade, här: {t}</translation>
         <location filename="../support_scripts/generate_reports.py" line="204"/>
         <source>Soil data (simple input)</source>
         <translation>Jord data (enkel input)</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="165"/>
+        <source>No journal fields are configured for spraying.</source>
+        <translation>Inga journalfält är inställda för besprutning.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="171"/>
+        <source>GeoDataFarm_spraying_journal</source>
+        <translation>GeoDataFarm_sprutjournal</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="173"/>
+        <source>per_{}</source>
+        <translation>per_{}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="176"/>
+        <source>Spraying journal</source>
+        <translation>Sprutjournal</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="181"/>
+        <source>* Required by the journal configuration - an empty cell is a gap in the documentation.</source>
+        <translation>* Obligatoriskt enligt journalinställningarna - en tom cell är en lucka i dokumentationen.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="190"/>
+        <source>The spraying journal was written to {}</source>
+        <translation>Sprutjournalen sparades i {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="218"/>
+        <source>(no field recorded)</source>
+        <translation>(inget fält angivet)</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="219"/>
+        <source>(no crop recorded)</source>
+        <translation>(ingen gröda angiven)</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="308"/>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/generate_reports.py" line="309"/>
+        <source>Crop</source>
+        <translation>Gröda</translation>
     </message>
 </context>
 <context>
@@ -5625,7 +5873,7 @@ Traceback: {t}</translation>
     <message>
         <location filename="../import_data/save_fertilizing_data.py" line="32"/>
         <source>Nutrient</source>
-        <translation type="unfinished"></translation>
+        <translation>Näringsämne</translation>
     </message>
 </context>
 <context>
@@ -6226,7 +6474,7 @@ Traceback: {t}</translation>
     <message>
         <location filename="../widgets/table_managment.ui" line="343"/>
         <source>plant</source>
-        <translation></translation>
+        <translation>sådd</translation>
     </message>
     <message>
         <location filename="../widgets/table_managment.ui" line="348"/>
@@ -6500,7 +6748,7 @@ Traceback: {t}</translation>
     <message>
         <location filename="../support_scripts/find_iso_field.py" line="164"/>
         <source>This overlaps the already-added field &quot;{name}&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Det här överlappar det redan tillagda fältet &quot;{name}&quot;</translation>
     </message>
 </context>
 <context>
@@ -6544,6 +6792,904 @@ Traceback: {t}</translation>
         <location filename="../database_scripts/login_guard.py" line="1"/>
         <source>That was the last attempt: the server now blocks your internet address for a while. Wait at least {min} minutes before trying again.</source>
         <translation>Det var sista försöket: servern spärrar nu din internetadress en stund. Vänta minst {min} minuter innan du försöker igen.</translation>
+    </message>
+</context>
+<context>
+    <name>ImportXmlBin</name>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="80"/>
+        <source>Could not add/style layer for column &quot;{col}&quot; in {tbl}, skipping it: {err}</source>
+        <translation>Kunde inte lägga till eller formatera lagret för kolumnen &quot;{col}&quot; i {tbl}, den hoppas över: {err}</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="113"/>
+        <source>Open a folder</source>
+        <translation>Öppna mapp</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="168"/>
+        <source>The task &quot;{task}&quot; does not overlap any of your fields (e.g. near {lat}, {lon}). Check that the field it belongs to has been added, and that its boundary covers that area.</source>
+        <translation>Uppgiften &quot;{task}&quot; överlappar inget av dina fält (t.ex. nära {lat}, {lon}). Kontrollera att fältet den hör till är tillagt och att dess gräns täcker området.</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>Get more info</source>
+        <translation>Hämta data</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>Task name</source>
+        <translation>Uppgift namn</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="185"/>
+        <source>File name</source>
+        <translation>Fil namn</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="210"/>
+        <source>You need to select at least one of the tasks</source>
+        <translation>Du måste välja minst en uppgift</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>To include</source>
+        <translation>Att inkludera</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="250"/>
+        <source>Field</source>
+        <translation>Fält</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="251"/>
+        <source>Crops</source>
+        <translation>Gröda</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="315"/>
+        <source>No row selected!</source>
+        <translation>Ingen rad vald!</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="356"/>
+        <source>Column name</source>
+        <translation>Namn</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="357"/>
+        <source>Mean value</source>
+        <translation>Medel</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="358"/>
+        <source>Min value</source>
+        <translation>Min</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="359"/>
+        <source>Max value</source>
+        <translation>Max</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="360"/>
+        <source>Unit</source>
+        <translation>Enhet</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="361"/>
+        <source>Scale</source>
+        <translation>Skala</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="468"/>
+        <source>--- Select field ---</source>
+        <translation>--- Välj fält ---</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="469"/>
+        <source>You need to select a crop</source>
+        <translation>Du måste välja en gröda</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="473"/>
+        <source>--- Select crop ---</source>
+        <translation>--- Välj gröda ---</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="505"/>
+        <source>Error</source>
+        <translation>Fel</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="505"/>
+        <source>The number must only contain numbers and .</source>
+        <translation>Skalan får bara innehålla siffror och decimaler separeras med en .</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="557"/>
+        <source>Fertilizer nutrient</source>
+        <translation>Näringsämne i gödseln</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="558"/>
+        <source>Which nutrient does this import represent?
+(one product per spreading pass, so this applies to every field/date selected below)</source>
+        <translation>Vilket näringsämne gäller importen?
+(en produkt per spridning, så det gäller alla fält och datum som väljs nedan)</translation>
+    </message>
+    <message>
+        <location filename="../import_data/handle_iso11783.py" line="605"/>
+        <source>A table for &quot;{field}&quot; ({date}) already exists, skipping it.</source>
+        <translation>Det finns redan en tabell för &quot;{field}&quot; ({date}), den hoppas över.</translation>
+    </message>
+</context>
+<context>
+    <name>FindIsoField</name>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="97"/>
+        <source>Open a taskdata</source>
+        <translation>Öppna taskdata</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="111"/>
+        <source>No partfields contour was found in the taskdata.xml</source>
+        <translation>Inga partfield konturer hittades i taskdata.xml</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="164"/>
+        <source>This overlaps the already-added field &quot;{name}&quot;</source>
+        <translation>Det här överlappar det redan tillagda fältet &quot;{name}&quot;</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_iso_field.py" line="490"/>
+        <source>Field name already exist, please select a new name</source>
+        <translation>Fält namn finns redan, var god välj ett nytt namn</translation>
+    </message>
+</context>
+<context>
+    <name>FindShapeField</name>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="57"/>
+        <source>Open a shapefile</source>
+        <translation>Öppna en shapefil</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="77"/>
+        <source>name</source>
+        <translation>Namn</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="230"/>
+        <source>The selected shape is not a polygon</source>
+        <translation>Den valda formen är ingen polygon</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="250"/>
+        <source>Field name already exist, please select a new name</source>
+        <translation>Fält namn finns redan, var god välj ett nytt namn</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/find_shape_field.py" line="260"/>
+        <source>The shape consisted of {n} separate parts and was saved as {n} fields: {names}</source>
+        <translation>Formen bestod av {n} separata delar och sparades som {n} fält: {names}</translation>
+    </message>
+</context>
+<context>
+    <name>HjalpredanClient</name>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="144"/>
+        <source>Could not reach the Hjälpredan service: {}</source>
+        <translation>Kunde inte nå Hjälpredan-tjänsten: {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="149"/>
+        <source>The Hjälpredan rejected those values.</source>
+        <translation>Hjälpredan godtog inte de värdena.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="152"/>
+        <source>The Hjälpredan service answered {}.</source>
+        <translation>Hjälpredan-tjänsten svarade {}.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/hjalpredan_client.py" line="157"/>
+        <source>The Hjälpredan service sent something that was not JSON.</source>
+        <translation>Hjälpredan-tjänsten skickade något som inte var JSON.</translation>
+    </message>
+</context>
+<context>
+    <name>PesticideClient</name>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="158"/>
+        <source>Could not reach the product register: {}</source>
+        <translation>Kunde inte nå produktregistret: {}</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="161"/>
+        <source>The product register answered {}.</source>
+        <translation>Produktregistret svarade {}.</translation>
+    </message>
+    <message>
+        <location filename="../support_scripts/pesticide_client.py" line="166"/>
+        <source>The product register sent something that was not JSON.</source>
+        <translation>Produktregistret skickade något som inte var JSON.</translation>
+    </message>
+</context>
+<context>
+    <name>JournalFieldsDialog</name>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="71"/>
+        <source>Journal fields</source>
+        <translation>Journalfält</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="75"/>
+        <source>These are the fields the manual form asks for and the journal report prints, for this farm. Start from a template that matches your national requirements, then switch off what you do not need and add what your own sprayer does.</source>
+        <translation>Det här är fälten som formuläret frågar efter och journalrapporten skriver ut, för den här gården. Utgå från en mall som passar nationella krav, stäng sedan av det du inte behöver och lägg till det din egen spruta gör.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="84"/>
+        <source>Operation:</source>
+        <translation>Åtgärd:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="90"/>
+        <source>Template:</source>
+        <translation>Mall:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="93"/>
+        <source>Reset to template</source>
+        <translation>Återställ till mall</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="97"/>
+        <source>Resetting restores that template&apos;s own fields and ordering. Fields you added yourself are kept and moved to the end.</source>
+        <translation>Återställning ger tillbaka mallens egna fält och ordning. Fält du själv har lagt till behålls och flyttas sist.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Use</source>
+        <translation>Använd</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Field</source>
+        <translation>Fält</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="106"/>
+        <source>Stored as</source>
+        <translation>Sparas som</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Unit</source>
+        <translation>Enhet</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="107"/>
+        <source>Choices</source>
+        <translation>Val</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="108"/>
+        <source>Required</source>
+        <translation>Obligatoriskt</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="108"/>
+        <source>Remember</source>
+        <translation>Kom ihåg</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="116"/>
+        <source>Choices are separated by commas, and an empty one (a leading comma) is the &quot;not answered yet&quot; entry. &quot;Remember&quot; offers what you entered before as a drop-down you can still type over. &quot;Stored as&quot; is the database key - it is fixed once a field has been used, so renaming a field keeps its history.</source>
+        <translation>Valen skiljs åt med kommatecken, och ett tomt val (ett inledande kommatecken) betyder &quot;inte besvarat än&quot;. &quot;Kom ihåg&quot; föreslår det du skrivit tidigare i en lista som du ändå kan skriva över. &quot;Sparas som&quot; är nyckeln i databasen - den låses när fältet har använts, så ett fält som byter namn behåller sin historik.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="127"/>
+        <source>▲ Move up</source>
+        <translation>▲ Flytta upp</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="128"/>
+        <source>▼ Move down</source>
+        <translation>▼ Flytta ned</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="129"/>
+        <source>+ Add field</source>
+        <translation>+ Lägg till fält</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="130"/>
+        <source>− Remove field</source>
+        <translation>− Ta bort fält</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="137"/>
+        <source>Country:</source>
+        <translation>Land:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="143"/>
+        <source>Default operator:</source>
+        <translation>Förvald förare:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="145"/>
+        <source>Name of whoever usually sprays</source>
+        <translation>Namn på den som brukar spruta</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="149"/>
+        <source>The country decides which national rulesets are offered above, and whether tools that are one country&apos;s law - the Swedish Hjälpredan, for one - are offered at all. It is not taken from the QGIS language: plenty of farms run QGIS in English, and a language is not a jurisdiction.
+The operator is filled in automatically on new entries, together with the place of application and the treated area, which are both read from the selected field. You can always type over them.</source>
+        <translation>Landet avgör vilka nationella regelverk som erbjuds ovan, och om verktyg som hör till ett lands lagar - till exempel svenska Hjälpredan - erbjuds alls. Det tas inte från QGIS-språket: många gårdar kör QGIS på engelska, och ett språk är ingen jurisdiktion.
+Föraren fylls i automatiskt på nya poster, tillsammans med platsen och den behandlade arealen, som båda läses från det valda fältet. Du kan alltid skriva över dem.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="164"/>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="165"/>
+        <source>Save</source>
+        <translation>Spara</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="269"/>
+        <source>Replace the built-in fields for this operation with the template&apos;s? Fields you added yourself are kept.</source>
+        <translation>Ersätta den här åtgärdens inbyggda fält med mallens? Fält du själv har lagt till behålls.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="300"/>
+        <source>Stored in its own column on the operation table.</source>
+        <translation>Sparas i en egen kolumn i åtgärdens tabell.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="302"/>
+        <source>Stored in the row&apos;s &quot;extra&quot; JSON column.</source>
+        <translation>Sparas i radens JSON-kolumn &quot;extra&quot;.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="314"/>
+        <source>Offer what was entered here before, as a drop-down you can still type over. Ignored on dates and fixed choice lists, which already are a shortlist.</source>
+        <translation>Föreslå det som skrivits här tidigare, i en lista som du ändå kan skriva över. Gäller inte datum och fasta vallistor, som redan är en kort lista.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="378"/>
+        <source>New field</source>
+        <translation>Nytt fält</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="395"/>
+        <source>This field comes from the template. Clear its &quot;Use&quot; box to hide it instead - that keeps anything already recorded in it.</source>
+        <translation>Det här fältet kommer från mallen. Avmarkera &quot;Använd&quot; för att dölja det i stället - då finns det som redan har registrerats kvar.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/journal_fields_dialog.py" line="416"/>
+        <source>Two fields on {op} would be stored under the same name: {keys}. Rename one of them.</source>
+        <translation>Två fält för {op} skulle sparas under samma namn: {keys}. Byt namn på ett av dem.</translation>
+    </message>
+</context>
+<context>
+    <name>PesticideSearchDialog</name>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="64"/>
+        <source>Find plant protection product</source>
+        <translation>Hitta växtskyddsmedel</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="69"/>
+        <source>Search:</source>
+        <translation>Sök:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="72"/>
+        <source>Product name or registration number</source>
+        <translation>Produktnamn eller registreringsnummer</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="74"/>
+        <source>Purpose:</source>
+        <translation>Syfte:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="77"/>
+        <source>Show:</source>
+        <translation>Visa:</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="100"/>
+        <source>Select a product to see what the register holds for it.</source>
+        <translation>Välj en produkt för att se vad registret har om den.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="122"/>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="123"/>
+        <source>Use this product</source>
+        <translation>Använd den här produkten</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="157"/>
+        <source>Any</source>
+        <translation>Alla</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="216"/>
+        <source>also sold as {}</source>
+        <translation>säljs även som {}</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="222"/>
+        <source>No product register for this country yet.</source>
+        <translation>Inget produktregister för det här landet än.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="224"/>
+        <source>Nothing matched. Try fewer letters, or allow withdrawn products.</source>
+        <translation>Inget hittades. Pröva färre bokstäver, eller visa även återkallade produkter.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="227"/>
+        <source>{} shown - narrow the search to see the rest.</source>
+        <translation>{} visas - begränsa sökningen för att se resten.</translation>
+    </message>
+    <message>
+        <location filename="../widgets/pesticide_search_dialog.py" line="228"/>
+        <source>{} found.</source>
+        <translation>{} hittade.</translation>
+    </message>
+</context>
+<context>
+    <name>JournalFields</name>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>0</source>
+        <translation>0</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>25</source>
+        <translation>25</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>40</source>
+        <translation>40</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>50</source>
+        <translation>50</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>60</source>
+        <translation>60</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>75</source>
+        <translation>75</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>90</source>
+        <translation>90</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>95</source>
+        <translation>95</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>99</source>
+        <translation>99</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Adapted buffer zone - distance</source>
+        <translation>Anpassat skyddsavstånd - avstånd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Adapted buffer zone - object</source>
+        <translation>Anpassat skyddsavstånd - objekt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Average Rx</source>
+        <translation>Medel-Rx</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Boom height</source>
+        <translation>Bomhöjd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Clay</source>
+        <translation>Lerhalt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Coarse</source>
+        <translation>Grov</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Consideration</source>
+        <translation>Hänsyn</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Crop or situation (EPPO code)</source>
+        <translation>Gröda eller situation (EPPO-kod)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Dense</source>
+        <translation>Tät</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Depth</source>
+        <translation>Djup</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Dose</source>
+        <translation>Dos</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drift reduction class</source>
+        <translation>Avdriftsreducerande klass</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drift reduction class (orchard)</source>
+        <translation>Avdriftsreducerande klass (fruktodling)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Drinking water well</source>
+        <translation>Dricksvattenbrunn</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Field</source>
+        <translation>Fält</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fine</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fixed buffer zone - distance</source>
+        <translation>Fast skyddsavstånd - avstånd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fixed buffer zone - object</source>
+        <translation>Fast skyddsavstånd - objekt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Flowering vegetation</source>
+        <translation>Blommande vegetation</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Foliage (orchard)</source>
+        <translation>Lövverk (fruktodling)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Forest</source>
+        <translation>Skog</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fruit growing</source>
+        <translation>Fruktodling</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Fungi</source>
+        <translation>Svamp</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>General</source>
+        <translation>Generell</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Golf course</source>
+        <translation>Golfbana</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Growth regulation</source>
+        <translation>Tillväxtreglering</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Growth stage (BBCH)</source>
+        <translation>Utvecklingsstadium (BBCH)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Harvest date</source>
+        <translation>Skördedatum</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Humus</source>
+        <translation>Mullhalt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Insects</source>
+        <translation>Insekter</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>K</source>
+        <translation>K</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Label maximum dose</source>
+        <translation>Högsta dos enligt etikett</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Medium</source>
+        <translation>Medel</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Mg</source>
+        <translation>Mg</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Na</source>
+        <translation>Na</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>No</source>
+        <translation>Nej</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nothing requiring a fixed distance</source>
+        <translation>Inget som kräver fast avstånd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nozzle type</source>
+        <translation>Munstyckstyp</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Nutrient</source>
+        <translation>Näringsämne</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Open ditch or drain</source>
+        <translation>Öppet dike eller dränering</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Operator</source>
+        <translation>Förare</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Other</source>
+        <translation>Övrigt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>P</source>
+        <translation>P</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Place of application</source>
+        <translation>Plats för behandlingen</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Plant protection product</source>
+        <translation>Växtskyddsmedel</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Pre-harvest interval</source>
+        <translation>Karenstid</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Pressure</source>
+        <translation>Tryck</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Purpose of the treatment</source>
+        <translation>Syfte med behandlingen</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Rate</source>
+        <translation>Giva</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Registration number</source>
+        <translation>Registreringsnummer</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Seed rate</source>
+        <translation>Utsädesmängd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sowing depth</source>
+        <translation>Sådjup</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Spacing</source>
+        <translation>Radavstånd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sparse</source>
+        <translation>Gles</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Special</source>
+        <translation>Särskild</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Spray quality</source>
+        <translation>Dropptyp</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sprayer</source>
+        <translation>Spruta</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Temperature</source>
+        <translation>Temperatur</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Time of day</source>
+        <translation>Klockslag</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Total yield</source>
+        <translation>Total avkastning</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Treated area</source>
+        <translation>Behandlad areal</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Type of use</source>
+        <translation>Typ av användning</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Variety</source>
+        <translation>Preparat</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Water volume</source>
+        <translation>Vattenmängd</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Watercourse or lake</source>
+        <translation>Vattendrag eller sjö</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Weeds</source>
+        <translation>Ogräs</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Wind direction</source>
+        <translation>Vindriktning</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Wind speed</source>
+        <translation>Vindhastighet</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Yes</source>
+        <translation>Ja</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Yield</source>
+        <translation>Avkastning</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>pH (0-14)</source>
+        <translation>pH (0-14)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Generic (no national requirements)</source>
+        <translation>Generell (inga nationella krav)</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sweden - Jordbruksverket 2026</source>
+        <translation>Sverige - Jordbruksverket 2026</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Not set</source>
+        <translation>Inte valt</translation>
+    </message>
+    <message>
+        <location filename="../core/journal_fields.py" line="1"/>
+        <source>Sweden</source>
+        <translation>Sverige</translation>
     </message>
 </context>
 </TS>

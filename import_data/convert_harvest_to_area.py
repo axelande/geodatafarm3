@@ -16,6 +16,7 @@ from ..support_scripts import (TR, check_text, isfloat, isint, error_in_sign,
 from ..support_scripts.qt_data import _check_state, _enum_select_rows, _item_flag
 from ..import_data.insert_manual_from_file import ManualFromFile
 from ..support_scripts.notifier import report_warning, report_error
+from ..support_scripts.__init__ import is_placeholder
 from .handle_text_data import LATITUDE_NAMES, LONGITUDE_NAMES
 __author__ = 'Axel Horteborn'
 
@@ -257,12 +258,12 @@ class ConvertToAreas:
         self.IIHD.PBSave.setEnabled(True)
 
     def gather_user_data(self):
-        if self.IIHD.CBField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.IIHD.CBField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return [False, '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
         else:
             field = self.IIHD.CBField.currentText()
-        if self.IIHD.CBCrop.currentText() == self.tr('--- Select crop ---'):
+        if is_placeholder(self.IIHD.CBCrop.currentText()):
             report_warning(self.tr('In order to save the data you must select a crop'))
             return [False, '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
         else:

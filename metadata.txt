@@ -11,7 +11,7 @@ name=GeoDataFarm
 qgisMinimumVersion=2.99
 qgisMaximumVersion=4.99
 description=For farmers, tracking efforts on the field, planing for next season etc.
-version=3.6.0
+version=3.6.1
 author=Axel Horteborn
 email=geodatafarm@gmail.com
 
@@ -25,6 +25,15 @@ repository=https://github.com/axelande/geodatafarm3
 
 # Uncomment the fol/lowing line and add your changelog:
 changelog=
+  Version 3.6.1 (2026-12-20)
+  - [bug] ISOBUS import no longer leaves database connections open; a large import could lock the farm (and other users) out of the server.
+  - [bug] ISOBUS import: new data sets keep the full year in their name (2026, not _026); fertilizer imports store the nutrient; a failed import no longer blocks the next try with "already exists".
+  - [bug] Shapefile field import works again for boundaries in WGS 84 (Esri .prj files).
+  - [bug] Add field: a shape that is not an area gets a clear message instead of a database error.
+  - [bug] Adding a crop that already exists gives a warning instead of listing it twice.
+  - [bug] Translated "Select field/crop" choices are no longer taken as a field or crop name.
+  - [bug] Crop simulation works with imported data sets that have no date column.
+  - Connect and create farm: the name boxes start empty, with hints, and creating a farm reports a wrong e-mail address or a busy server clearly.
   Version 3.6.0 (2026-12-05)
   - [feature] GeoDataFarm Pro is licensed per farm: one activation covers the farm on every computer and on geodatafarm.com.
   - [feature] Weather and irrigation data are stored in three tables per year instead of one per field and year; the plugin offers to move existing data.

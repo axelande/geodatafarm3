@@ -76,8 +76,14 @@ def column_name(column: str, unit: str = '') -> str:
 
 
 def table_name(field: str, crop: str, date: str) -> str:
-    """``<field>_<crop>_<date>`` - the plugin's ISOBUS data set name."""
-    return f'{check_text(field)}_{check_text(crop)}_{check_text(date)}'
+    """``<field>_<crop>_<date>`` - the ISOBUS data set name (plugin and web).
+
+    The date keeps its first digit. Before 2026-12 it was cleaned as if it
+    began the name, so 2023 became ``_023`` and 1970 ``one970``. Tables made
+    back then keep those names: they are found through the manual table,
+    never rebuilt from the parts."""
+    return (f'{check_text(field)}_{check_text(crop)}_'
+            f'{check_text(date, allow_first_digit=True)}')
 
 
 def value_columns(tasks) -> list[tuple[str, int]]:

@@ -48,8 +48,8 @@ def test_fill_dict_tables_all_available(gdf: GeoDataFarm):
     names = [
         ["plant", "test_field_plant_2023_04_15"],
         ["harvest", "test_field_harvest_2023_09_15"],
-        ["harvest", "test_iso_added_field2_potatoes__023_08_17t18_44_14"],
-        ["harvest", "test_iso_added_field3_potatoes_one970_01_01"]
+        ["harvest", "test_iso_added_field2_potatoes_2023_08_17t18_44_14"],
+        ["harvest", "test_iso_added_field3_potatoes_1970_01_01"]
     ]
     analyse = Analyze(gdf, names)
     analyse.fill_dict_tables()
@@ -60,8 +60,8 @@ def test_sql_query_each_harvest(gdf: GeoDataFarm):
     # Directly test the SQL query logic for each harvest table
     harvest_tables = [
         "test_field_harvest_2023_09_15",
-        "test_iso_added_field2_potatoes__023_08_17t18_44_14",
-        "test_iso_added_field3_potatoes_one970_01_01"
+        "test_iso_added_field2_potatoes_2023_08_17t18_44_14",
+        "test_iso_added_field3_potatoes_1970_01_01"
     ]
     for htable in harvest_tables:
         investigating_param = {

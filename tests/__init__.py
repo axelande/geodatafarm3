@@ -134,10 +134,9 @@ def connect_2_farm(gdf: GeoDataFarm) -> None:
     cf.CF.pass_word.setText('pytest_pass')
     cf.CF.farm_name.setText('pytest_farm')
     cf.connect_to_source()
-    suc = gdf.db.execute_sql(f'GRANT ALL ON DATABASE pytest_farm TO {RESET_USER};', return_failure=True)
-    suc = gdf.db.execute_sql(f'GRANT ALL ON USER pytest_user TO {RESET_USER};', return_failure=True)
-    # assert suc
-    # assert 'pytest' in gdf.dock_widget.LFarmName.text()
+    # No GRANTs here: "GRANT ALL ON USER" is not SQL, and pytest_user does
+    # not own pytest_farm, so GRANT ALL ON DATABASE granted nothing - each
+    # run only added an error and a warning to the server log.
     return cf
 
 

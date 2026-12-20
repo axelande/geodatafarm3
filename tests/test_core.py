@@ -302,3 +302,24 @@ def test_isobus_log_values_land_in_their_own_columns_in_metric_units():
     assert 3000 < df['dry_yield'].median() < 6000                 # kg/ha
     assert 15 < df['ambient_temperature'].median() < 30           # °C, July
     assert not df.columns.duplicated().any()
+
+
+def test_iso_table_name_keeps_the_year():
+    """The date part used to lose its first digit: 2023 -> _023, 1970 ->
+    one970 (seen in real farms' table names, server log 2026-12)."""
+    from ..core.dataset_import import table_name
+    assert table_name('Home field', 'Potatoes', '2023-08-17T18:44:14') \
+        == 'home_field_potatoes_2023_08_17t18_44_14'
+    assert table_name('F3', 'Potatoes', '1970-01-01') == 'f3_potatoes_1970_01_01'
+
+
+@pytest.mark.parametrize('text, expected', [
+    ('', True), (None, True), ('   ', True),
+    ('--- Select field ---', True), ('-- Select base file --', True),
+    ('-- Sélectionner un champ --', True), ('--- Selecionar cultura ---', True),
+    ('Home field', False), ('Field -- north', False), ('-- north', False),
+])
+def test_is_placeholder(text, expected):
+    """Translated placeholders got through as real field and crop names
+    (server log 2026-10/11), so the check no longer compares texts."""
+    assert support_scripts.is_placeholder(text) is expected

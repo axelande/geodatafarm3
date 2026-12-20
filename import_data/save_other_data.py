@@ -5,6 +5,7 @@ from qgis.PyQt.QtCore import QDate
 from ..support_scripts.__init__ import check_text
 from ..support_scripts.__init__ import TR
 from ..support_scripts.notifier import report_success, report_warning, report_error
+from ..support_scripts.__init__ import is_placeholder
 
 
 class SaveOther:
@@ -29,7 +30,7 @@ class SaveOther:
         if self.check_input():
             field = self.dw.CBOField.currentText()
             crop = self.dw.CBOCrop.currentText()
-            if crop == self.tr('--- Select crop ---'):
+            if is_placeholder(crop):
                 crop = None
             date_ = self.dw.DEOther.selectedDate().toString("yyyy-MM-dd")
 
@@ -112,7 +113,7 @@ class SaveOther:
         -------
         bool
         """
-        if self.dw.CBOField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.dw.CBOField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return False
         if self.dw.DEOther.selectedDate().toString("yyyy-MM-dd") == '2000-01-01':

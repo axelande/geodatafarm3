@@ -7,6 +7,7 @@ from ..import_data.handle_raster import ImportRaster
 from ..support_scripts.__init__ import TR
 from ..import_data.handle_iso11783 import Iso11783
 from ..support_scripts.notifier import report_success, report_warning, report_error, report_info
+from ..support_scripts.__init__ import is_placeholder
 
 
 class SaveSpraying:
@@ -95,10 +96,10 @@ class SaveSpraying:
         -------
         bool
         """
-        if self.dw.CBSpField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.dw.CBSpField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return False
-        if self.dw.CBSpCrop.currentText() == self.tr('--- Select crop ---'):
+        if is_placeholder(self.dw.CBSpCrop.currentText()):
             report_warning(self.tr('In order to save the data you must select a crop'))
             return False
         if self.dw.DESpraying.selectedDate().toString("yyyy-MM-dd") == '2000-01-01':

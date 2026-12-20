@@ -72,6 +72,8 @@ EXCLUDE_DIRS = {
     'tests', 'i18n', 'i18n_backup_cdse2', '.pytest_cache', 'docs',
     'homepage', 'example_iso_files', '.git', '__pycache__', '.vscode',
     'zip_build',
+    # the research paper's own scripts (not in pb_tool.cfg's extra_dirs)
+    'paper',
 }
 
 

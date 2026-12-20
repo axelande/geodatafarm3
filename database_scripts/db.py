@@ -100,6 +100,10 @@ class DB:
             raise psycopg2.OperationalError("Could not make a stable connection to the GeoDataFarm server")
         if self.dbname == '' or self.dbuser == '' or self.dbpass == '':
             return False
+        # A pool left behind keeps its connections open on the server until
+        # QGIS quits (on 2026-12-04 one farm held ~100 and nobody else
+        # could log in), so close the old one before opening another.
+        self.close()
         try:
             # sslmode=require: no second, unencrypted try that the server
             # rejects anyway - it would count as one more failed login
@@ -130,6 +134,16 @@ class DB:
             self.dock_widget.LFarmName.setText(self.dbname +
                                            self.tr(' is set as your farm'))
         return True
+
+    def close(self: Self) -> None:
+        """Close every connection of the pool. Safe to call more than once;
+        the DB can connect again with set_conn."""
+        pool, self.pool = getattr(self, 'pool', None), None
+        if pool is not None and not pool.closed:
+            try:
+                pool.closeall()
+            except Exception as exc:  # already gone - nothing left to free
+                gdf_log.warning(f'Closing the connection pool failed: {exc}')
 
     def _connect(self: Self) -> "psycopg2.extensions.connection":
         """Connects to the database

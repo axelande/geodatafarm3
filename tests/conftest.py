@@ -119,3 +119,47 @@ def qtbot(request):
                 return None
 
         return _DummyQtBot()
+
+
+# --- One test run at a time on pytest_farm ---------------------------------
+# Every run (this machine, GitHub Actions, the web site's live tests and its
+# demo_farm_data) shares the one test farm on geodatafarm.com. Two runs at
+# once overwrite each other's tables and fail in confusing ways, so a run
+# holds this advisory lock for its whole session; a second run waits for it.
+# The lock goes with the connection, so a crashed run frees it at once.
+TEST_FARM_LOCK = 'geodatafarm pytest_farm test run'
+_test_farm_lock = None
+
+
+def pytest_sessionstart(session):
+    global _test_farm_lock
+    if os.environ.get('GDF_NO_TEST_FARM_LOCK') == '1':
+        return
+    try:
+        import psycopg2
+        from core.naming import derive_login
+        role, password, farm = derive_login('pytest_user', 'pytest_pass', 'pytest_farm')
+        conn = psycopg2.connect(host='geodatafarm.com', dbname=farm, user=role, password=password,
+                                sslmode='require', connect_timeout=15,
+                                application_name='pytest_farm lock')
+    except Exception as exc:  # offline: the database tests fail on their own
+        print(f'\n[pytest_farm lock] not taken ({exc.__class__.__name__}); running without it')
+        return
+    conn.autocommit = True
+    with conn.cursor() as cur:
+        cur.execute('SELECT pg_try_advisory_lock(hashtext(%s))', (TEST_FARM_LOCK,))
+        if not cur.fetchone()[0]:
+            print('\n[pytest_farm lock] another test run is using pytest_farm - waiting for it to finish...',
+                  flush=True)
+            cur.execute('SELECT pg_advisory_lock(hashtext(%s))', (TEST_FARM_LOCK,))
+            print('[pytest_farm lock] taken, starting', flush=True)
+    _test_farm_lock = conn
+
+
+def pytest_sessionfinish(session, exitstatus):
+    global _test_farm_lock
+    if _test_farm_lock is not None:
+        try:
+            _test_farm_lock.close()
+        finally:
+            _test_farm_lock = None

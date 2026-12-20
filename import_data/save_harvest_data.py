@@ -6,6 +6,7 @@ from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.PyQt.QtCore import QDate
 from ..support_scripts.__init__ import TR
 from ..support_scripts.notifier import report_success, report_warning, report_error, report_info
+from ..support_scripts.__init__ import is_placeholder
 
 
 class SaveHarvesting:
@@ -82,10 +83,10 @@ class SaveHarvesting:
         -------
         bool
         """
-        if self.dw.CBHvField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.dw.CBHvField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return False
-        if self.dw.CBHvCrop.currentText() == self.tr('--- Select crop ---'):
+        if is_placeholder(self.dw.CBHvCrop.currentText()):
             report_warning(self.tr('In order to save the data you must select a crop'))
             return False
         if self.dw.DEHarvest.selectedDate().toString("yyyy-MM-dd") == '2000-01-01':

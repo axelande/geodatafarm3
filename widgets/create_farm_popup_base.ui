@@ -186,7 +186,7 @@ QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTimeEdit:focus {
     </item>
     <item row="1" column="1">
      <widget class="QLineEdit" name="farm_name">
-      <property name="text">
+      <property name="placeholderText">
        <string>farmname</string>
       </property>
      </widget>
@@ -207,7 +207,7 @@ QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTimeEdit:focus {
     </item>
     <item row="2" column="1">
      <widget class="QLineEdit" name="user_name">
-      <property name="text">
+      <property name="placeholderText">
        <string>name</string>
       </property>
      </widget>
@@ -238,7 +238,7 @@ QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus, QTimeEdit:focus {
     </item>
     <item row="4" column="1">
      <widget class="QLineEdit" name="email_field">
-      <property name="text">
+      <property name="placeholderText">
        <string>your@email.com</string>
       </property>
      </widget>

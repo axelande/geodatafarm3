@@ -54,8 +54,8 @@ def test_import_harvest_text(gdf:GeoDataFarm):
 
 # @pytest.mark.depends(name='import_harvest_text', on=['add_field2'])
 def test_import_iso(gdf:GeoDataFarm):
-    gdf.db.execute_sql("DROP TABLE IF EXISTS harvest.test_iso_added_field2_potatoes__023_08_17t18_44_14")
-    gdf.db.execute_sql("DELETE FROM harvest.manual WHERE table_ = 'test_iso_added_field2_potatoes__023_08_17t18_44_14'")
+    gdf.db.execute_sql("DROP TABLE IF EXISTS harvest.test_iso_added_field2_potatoes_2023_08_17t18_44_14")
+    gdf.db.execute_sql("DELETE FROM harvest.manual WHERE table_ = 'test_iso_added_field2_potatoes_2023_08_17t18_44_14'")
     gdf.dock_widget.CBHvFileType.setCurrentIndex(2)
     gdf.dock_widget.PBHvAddFile.click()
     gdf.save_harvesting.importer.open_input_folder(path='./tests/test_data/TASKDATA2/')
@@ -79,13 +79,13 @@ def test_import_iso(gdf:GeoDataFarm):
     for text in items:
         if 'test_iso_field' in text:
             assert True
-    assert 'test_iso_added_field2_potatoes__023_08_17t18_44_14' in gdf.db.get_tables_in_db('harvest')
+    assert 'test_iso_added_field2_potatoes_2023_08_17t18_44_14' in gdf.db.get_tables_in_db('harvest')
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Test runs only on Windows")
 def test_import_iso2(gdf:GeoDataFarm):
-    gdf.db.execute_sql("DROP TABLE IF EXISTS harvest.test_iso_added_field3_potatoes_one970_01_01")
-    gdf.db.execute_sql("DELETE FROM harvest.manual WHERE table_ = 'test_iso_added_field3_potatoes_one970_01_01'")
+    gdf.db.execute_sql("DROP TABLE IF EXISTS harvest.test_iso_added_field3_potatoes_1970_01_01")
+    gdf.db.execute_sql("DELETE FROM harvest.manual WHERE table_ = 'test_iso_added_field3_potatoes_1970_01_01'")
     gdf.dock_widget.CBHvFileType.setCurrentIndex(2)
     gdf.dock_widget.PBHvAddFile.click()
     gdf.save_harvesting.importer.open_input_folder(path='./tests/test_data/TASKDATA4/')
@@ -104,4 +104,4 @@ def test_import_iso2(gdf:GeoDataFarm):
     suc = gdf.save_harvesting.importer.add_to_database()
     assert suc
     gdf.save_harvesting.importer.close(True, [False, False])
-    assert 'test_iso_added_field3_potatoes_one970_01_01' in gdf.db.get_tables_in_db('harvest')
+    assert 'test_iso_added_field3_potatoes_1970_01_01' in gdf.db.get_tables_in_db('harvest')

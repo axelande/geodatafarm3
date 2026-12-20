@@ -299,13 +299,22 @@ class AddField:
                 report_warning(self.tr(
                     'No coordinates were found, did you mark the field on the canvas?'))
                 return
-        polygon = feature.geometry().asWkt()
         name = self.AFD.LEFieldName.text()
         if len(name) == 0:
             report_warning(self.tr('Field name must be filled in.'))
             return
+        polygon = self._polygon_wkt(feature.geometry())
+        if polygon is None:
+            # fields.polygon only takes one POLYGON: an empty shape or a
+            # two-click line used to reach the database and fail there
+            if self.parent.test_mode:
+                return False
+            report_warning(self.tr(
+                'The field must be an area with at least three corners. '
+                'Mark the field on the canvas and finish it with a right click.'))
+            return False
         sql = ("INSERT INTO fields (field_name, polygon)"
-               " VALUES (%s, st_geomfromtext(%s, 4326))")
+               " VALUES (%s, st_force2d(st_geomfromtext(%s, 4326)))")
         res = self.db.execute_sql(sql, params=(name, polygon), return_failure=True)
         if not res[0]:
             if self.parent.test_mode:
@@ -323,6 +332,22 @@ class AddField:
         self.defined_field = name
         self.view_fields()
         return True
+
+    @staticmethod
+    def _polygon_wkt(geometry) -> str | None:
+        """WKT of the drawn field if it is one polygon with an area, else
+        None. A multi-polygon of a single part is taken as that part."""
+        if geometry is None or geometry.isNull() or geometry.isEmpty():
+            return None
+        if geometry.isMultipart():
+            parts = geometry.asGeometryCollection()
+            if len(parts) != 1:
+                return None
+            geometry = parts[0]
+        wkt = geometry.asWkt()
+        if not wkt.upper().startswith('POLYGON') or geometry.area() <= 0:
+            return None
+        return wkt
 
     def help(self):
         """A function that gives some advice on how the function works for the user.

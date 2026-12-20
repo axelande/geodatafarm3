@@ -8,6 +8,7 @@ from ..import_data.handle_input_shp_data import InputShpHandler
 from ..support_scripts.__init__ import TR
 from ..import_data.handle_iso11783 import Iso11783
 from ..support_scripts.notifier import report_success, report_warning, report_error, report_info
+from ..support_scripts.__init__ import is_placeholder
 
 
 class SavePlanting:
@@ -90,10 +91,10 @@ class SavePlanting:
         -------
         bool
         """
-        if self.dw.CBPField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.dw.CBPField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return False
-        if self.dw.CBPCrop.currentText() == self.tr('--- Select crop ---'):
+        if is_placeholder(self.dw.CBPCrop.currentText()):
             report_warning(self.tr('In order to save the data you must select a crop'))
             return False
         if self.dw.DEPlanting.selectedDate().toString("yyyy-MM-dd") == '2000-01-01':

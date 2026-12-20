@@ -711,6 +711,8 @@ class CropSimulation:
             # per-table full fetch, repeated once per harvest year, that
             # made a farm-wide scan slow even after every relevant table
             # got its GiST index.
+            if not self._has_column('plant', table, 'date_'):
+                continue
             query = pgsql.SQL(
                 "SELECT date_, {col} FROM plant.{tbl}"
                 " WHERE date_ <= %s AND {col} IS NOT NULL AND {col} <> ''"
@@ -815,6 +817,8 @@ class CropSimulation:
             crop_col = self._find_column('plant', table, ('crop',))
             if variety_col == crop_col:
                 continue  # one ambiguous column: treat as crop only
+            if not self._has_column('plant', table, 'date_'):
+                continue
             query = pgsql.SQL(
                 "SELECT date_, {col} FROM plant.{tbl}"
                 " WHERE date_ <= %s AND {col} IS NOT NULL AND {col} <> ''"
@@ -1063,6 +1067,8 @@ class CropSimulation:
                 return []
         else:
             rate_key = 'rate_text'
+        if not self._has_column('ferti', table, 'date_'):
+            return []
         select = pgsql.SQL(', ').join([
             pgsql.Identifier(rate_col) if rate_col else pgsql.SQL('NULL'),
             pgsql.Identifier(crop_col) if crop_col else pgsql.SQL('NULL')])
@@ -1134,6 +1140,17 @@ class CropSimulation:
                 if prefix in col:
                     return col
         return None
+
+    def _has_column(self, schema, table, column):
+        """Whether ``schema.table`` has ``column``. An imported table only
+        gets ``date_`` when its file had a date (import_data's
+        create_table), and every date filter below used to fail on the
+        others with "column date_ does not exist" (server log 2026-12)."""
+        rows = db_rows(self.db.execute_and_return(
+            "SELECT 1 FROM information_schema.columns"
+            " WHERE table_schema = %s AND table_name = %s AND column_name = %s",
+            params=(schema, table, column)))
+        return bool(rows)
 
     def _candidate_harvest_tables(self, field_name):
         """Like :meth:`_candidate_tables`, but for ``harvest.*`` tables -
@@ -1223,6 +1240,8 @@ class CropSimulation:
             # first works for every column type (already-numeric columns
             # included), so this doesn't need to know in advance which
             # kind of column it got.
+            if not self._has_column('harvest', table, 'date_'):
+                continue  # no dates: can't tell which year it is
             rows = db_rows(self.db.execute_and_return(
                 pgsql.SQL(
                     "SELECT avg(CASE WHEN {col}::text ~ '^-?[0-9]+(\\.[0-9]+)?$'"
@@ -1319,6 +1338,8 @@ class CropSimulation:
         if manual_rows:
             count += manual_rows[0][0]
         for table in self._candidate_harvest_tables(field_name):
+            if not self._has_column('harvest', table, 'date_'):
+                continue
             rows = db_rows(self.db.execute_and_return(
                 pgsql.SQL(
                     "SELECT count(*) FROM harvest.{tbl} t, fields f"
@@ -1522,9 +1543,11 @@ class CropSimulation:
             select = pgsql.SQL(', ').join([
                 pgsql.Identifier(clay_col),
                 pgsql.Identifier(humus_col) if humus_col else pgsql.SQL('NULL')])
+            date_expr = (pgsql.Identifier('date_')
+                         if self._has_column('soil', table, 'date_') else pgsql.SQL('NULL'))
             query = pgsql.SQL(
-                "SELECT date_, {select} FROM soil.{tbl}"
-            ).format(select=select, tbl=pgsql.Identifier(table))
+                "SELECT {date_expr}, {select} FROM soil.{tbl}"
+            ).format(date_expr=date_expr, select=select, tbl=pgsql.Identifier(table))
             candidates.extend(db_rows(self.db.execute_and_return(query)))
         usable = [(self._as_date_str(date_) if date_ else None, clay_text, humus_text)
                  for date_, clay_text, humus_text in candidates
@@ -1859,6 +1882,8 @@ class CropSimulation:
             # (see _note) - pulling all of them across the network just to
             # throw away everything but a handful of max()es in Python was
             # a major cost of a farm-wide scan.
+            if not self._has_column('harvest', table, 'date_'):
+                continue
             rows = db_rows(self.db.execute_and_return(
                 pgsql.SQL(
                     "SELECT extract(year FROM t.date_)::int, max(t.date_)"

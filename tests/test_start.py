@@ -31,10 +31,9 @@ def test_connect_2_farm(gdf):
     cf.CF.pass_word.setText('pytest_pass')
     cf.CF.farm_name.setText('pytest_farm')
     cf.connect_to_source()
-    suc = gdf.db.execute_sql(f'GRANT ALL ON DATABASE pytest_farm TO {RESET_USER};', return_failure=True)
-    suc = gdf.db.execute_sql(f'GRANT ALL ON USER pytest_user TO {RESET_USER};', return_failure=True)
-    print(suc)
-    assert suc
+    # (no GRANTs here: "GRANT ALL ON USER" is not SQL, and pytest_user does
+    # not own pytest_farm, so its GRANT ALL ON DATABASE granted nothing -
+    # together ~6,000 errors and warnings in the server log per year)
     assert 'pytest' in gdf.dock_widget.LFarmName.text()
 
 @pytest.mark.skip('No need to create test_farm')

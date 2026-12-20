@@ -23,6 +23,7 @@ from ..support_scripts.__init__ import (TR, check_text, isfloat, isint,
 from ..support_scripts.qt_data import _check_state, _enum_select_rows, _item_flag
 from ..import_data.insert_manual_from_file import ManualFromFile
 from ..support_scripts.notifier import report_warning, report_error, report_info
+from ..support_scripts.__init__ import is_placeholder
 from ..support_scripts.time_shift import (shift_import_attributes,
                                           match_source_indexes)
 from ..widgets.time_shift_preview_dialog import TimeShiftPreviewDialog
@@ -404,7 +405,7 @@ class InputTextHandler(object):
                 self._time_shift_strategy(), self.ITD.SBTimeTolerance.value())
             field_wkt = None
             field_name = self.ITD.CBField.currentText().strip()
-            if field_name and field_name != self.tr('--- Select field ---'):
+            if field_name and not is_placeholder(field_name):
                 if field_name not in self._preview_field_cache:
                     self._preview_field_cache[field_name] = self.db.execute_and_return(
                         'SELECT ST_AsText(polygon) FROM fields WHERE field_name = %s',

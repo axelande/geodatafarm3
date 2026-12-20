@@ -61,6 +61,15 @@ class CreateFarm:
             report_warning(self.tr(
                 'The first year must be less than 2030'))
             return
+        # the boxes only show "name"/"farmname" as grey hints now, so an
+        # untouched box is empty (and [0] below would fail on it)
+        if not username_inp.strip() or not farmname_inp.strip() or not password_inp:
+            report_warning(self.tr('Fill in farm name, user name and password.'))
+            return
+        if '@' not in email_inp or ' ' in email_inp.strip():
+            report_warning(self.tr(
+                'The e-mail must be a real e-mail address'))
+            return
         if username_inp == self.tr('name'):
             report_warning(self.tr(
                 'The user name must be different from "name"'))
@@ -85,15 +94,28 @@ class CreateFarm:
             username_inp, password_inp, farmname_inp)
         insertion_ok = False
         try:
+            # params= URL-encodes the values (a "+" or "&" in an e-mail
+            # address used to break the query string). Still in the query
+            # string and over http: see geodatafarm_web apps/farms/compat.py
             r = requests.post(
-                'http://geodatafarm.com/create/?username={u}&password={p}&farmname={f}&email={e}'.format(u=username,
-                                                                                                         p=password,
-                                                                                                         f=farmname,
-                                                                                                         e=email_inp),
+                'http://geodatafarm.com/create/',
+                params={'username': username, 'password': password,
+                        'farmname': farmname, 'email': email_inp.strip()},
                 timeout=30)
         except requests.exceptions.RequestException:
             report_error(self.tr(
                 '- Is your computer online? \n- If you are sure that please send an email to geodatafarm@gmail.com'))
+            return
+        if r.status_code == 400:
+            report_warning(self.tr('The e-mail must be a real e-mail address'))
+            return
+        if r.status_code == 429:
+            report_warning(self.tr(
+                'Too many farms were created from your network recently, please try again later.'))
+            return
+        if r.status_code >= 500:
+            report_error(self.tr(
+                'The server could not create the farm. Please try again later or send an email to geodatafarm@gmail.com'))
             return
         r = r.text.split(',')
         if r[0] == 'false':
@@ -129,6 +151,10 @@ class CreateFarm:
         username_inp = self.CF.user_name.text()
         password_inp = self.CF.pass_word.text()
         farmname_inp = self.CF.farm_name.text()
+        if not username_inp.strip() or not farmname_inp.strip() or not password_inp:
+            # an empty box would cost one of the login tries for nothing
+            report_warning(self.tr('Fill in farm name, user name and password.'))
+            return
         username, password, farmname = self._login_names(
             username_inp, password_inp, farmname_inp)
 

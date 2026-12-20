@@ -87,6 +87,7 @@ from .widgets.pesticide_search_dialog import PesticideSearchDialog
 from .support_scripts import combo_arrow
 from .support_scripts import hjalpredan_client as hjalpredan
 from .support_scripts import journal_fields as jf
+from .support_scripts import is_placeholder
 from .support_scripts import pesticide_client as pesticides
 from .support_scripts.__init__ import isint, TR
 from .support_scripts.notifier import (
@@ -460,12 +461,17 @@ class GeoDataFarm:
                 return
         sql = "Insert into crops (crop_name) VALUES (%s)"
         r_value = self.db.execute_sql(sql, params=(crop_name,), return_failure=True)
-        if r_value is IntegrityError:
+        # return_failure gives [False, <exception type>, <exception>] - the
+        # old "r_value is IntegrityError" was never true, so a duplicate
+        # crop got no warning and was listed twice
+        if not (isinstance(r_value, (list, tuple)) and r_value and r_value[0] is True):
             if self.test_mode:
                 return False
-            else:
+            if isinstance(r_value, (list, tuple)) and r_value[1] is IntegrityError:
                 report_warning(self.tr('Crop name already exist, please select a new name'))
-                return
+            elif isinstance(r_value, (list, tuple)):
+                report_error(str(r_value[2]), detail=str(r_value[2]))
+            return
         _name = QApplication.translate("qadashboard", crop_name, None)
         item = QListWidgetItem(_name, self.dock_widget.LWCrops)
         item.setFlags(item.flags() | _item_flag('ItemIsUserCheckable'))
@@ -795,7 +801,7 @@ class GeoDataFarm:
         """
         if self.db is None or operation not in jf.MANUAL_TABLES:
             return
-        if not field_name or field_name == self.tr('--- Select field ---'):
+        if not field_name or is_placeholder(field_name):
             return
         try:
             values = jf.autofill_values(self.db, operation, field_name)
@@ -1064,10 +1070,10 @@ class GeoDataFarm:
                 'This operation is not yet available in the new Add data form.'))
             return
         v = form.values()
-        if not v['field'] or v['field'] == self.tr('--- Select field ---'):
+        if not v['field'] or is_placeholder(v['field']):
             report_warning(self.tr('In order to save the data you must select a field'))
             return
-        if cfg['needs_crop'] and (not v.get('crop') or v['crop'] == self.tr('--- Select crop ---')):
+        if cfg['needs_crop'] and (not v.get('crop') or is_placeholder(v['crop'])):
             report_warning(self.tr('In order to save the data you must select a crop'))
             return
         if cfg['table'] == 'ferti.manual':
@@ -1154,11 +1160,11 @@ class GeoDataFarm:
         form = self.add_data_form
         v = form.values()
         field = v['field']
-        if not field or field == self.tr('--- Select field ---'):
+        if not field or is_placeholder(field):
             report_warning(self.tr('In order to save the data you must select a field'))
             return
         crop = v.get('crop')
-        if crop == self.tr('--- Select crop ---'):
+        if is_placeholder(crop):
             crop = None
         date_ = v['date']
         select_parts = [pgsql.SQL("%s AS field"), pgsql.SQL("%s AS crop"),

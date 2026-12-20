@@ -1,6 +1,7 @@
 from typing import TYPE_CHECKING, Self
 if TYPE_CHECKING:
     import pandas.core.frame
+import functools
 import numpy as np
 from operator import xor
 import pandas as pd
@@ -11,7 +12,7 @@ from qgis.core import QgsTask
 from psycopg2 import sql as pgsql
 from ..database_scripts.db import DB
 from ..import_data.handle_text_data import create_table, create_polygons
-from ..support_scripts.__init__ import (TR, check_text)
+from ..support_scripts.__init__ import (TR, check_text, is_placeholder)
 from ..support_scripts.qt_data import (_check_state, _enum_select_rows, _file_dialog_option,
                                        _header_view_resize_mode, _item_flag)
 from ..support_scripts.create_layer import CreateLayer, add_background
@@ -81,8 +82,18 @@ class Iso11783:
                     col=target_field, tbl=tbl, err=layer_exc))
                 continue
 
+    def _task_finished(self, db, exception, values=None):
+        """A task's own DB is closed when the task ends, so each import task
+        gives its connections back to the server (they used to stay open
+        until QGIS quit)."""
+        db.close()
+        if values is None:
+            values = (False, True, str(exception) if exception else
+                      self.tr('The import was cancelled'))
+        return self.close(exception, values)
+
     def close(self, result, values):
-        """Disconnects buttons and closes the widget when all tasks are completed, 
+        """Disconnects buttons and closes the widget when all tasks are completed,
         also makes the call to add them to the canvas"""
         if values[0]:
             self.add_to_canvas(values[1], values[2], values[3])
@@ -465,12 +476,12 @@ class Iso11783:
                     continue
                 dates.append(self.IXB.TWISODataSelect.item(tbl_idx, 1).text())
                 field = self.checkboxes3[check_idx].currentText()
-                if field == self.tr('--- Select field ---'):
-                    report_warning(self.tr('You need to select a crop'))
+                if is_placeholder(field):
+                    report_warning(self.tr('You need to select a field'))
                     return [False]
                 fields.append(field)
                 crop = self.checkboxes4[check_idx].currentText()
-                if crop == self.tr('--- Select crop ---'):
+                if is_placeholder(crop):
                     report_warning(self.tr('You need to select a crop'))
                     return [False]
                 crops.append(crop)
@@ -589,7 +600,7 @@ class Iso11783:
                 crop = crops[i]
                 date = dates[i]
                 columns = []
-                table = f'{check_text(field)}_{check_text(crop)}_{check_text(date)}'
+                table = dataset_import.table_name(field, crop, date)
                 for col in df.columns:
                     columns.append(check_text(col.strip()))
                 # A parameter chosen "to be analysed" may not be present in
@@ -607,9 +618,12 @@ class Iso11783:
                     self.tasks_to_run -= 1
                     continue
                 if nutrient:
+                    # On the temp table: the real one is only made later by
+                    # insert_data's SELECT * INTO, which copies the column.
                     self.db.execute_sql(pgsql.SQL(
                         "ALTER TABLE {schema}.{tbl} ADD COLUMN nutrient text DEFAULT %s"
-                    ).format(schema=pgsql.Identifier(self.data_type), tbl=pgsql.Identifier(table)),
+                    ).format(schema=pgsql.Identifier(self.data_type),
+                             tbl=pgsql.Identifier(f"temp_table{i}")),
                         params=(nutrient,))
 
                 if not self.parent.test_mode:
@@ -618,7 +632,8 @@ class Iso11783:
                     task = QgsTask.fromFunction(f'Adding field: {field}{prep_data[5][i]}', insert_data,
                                                 db, df, self.data_type,
                                                 insert_sql, table, field, task_focus_col,
-                                                col_types, i, on_finished=self.close)
+                                                col_types, i,
+                                                on_finished=functools.partial(self._task_finished, db))
                     self.parent.tsk_mngr.addTask(task)
                 else:
                     res = insert_data(None, self.db, df, self.data_type,
@@ -691,18 +706,17 @@ def insert_data(qtask: None, db: DB, data: pd.DataFrame, schema: str, insert_sql
         suc = db.execute_sql(query, params=(field,), return_failure=True, return_row_count=True)
         if qtask is not None:
             qtask.setProgress(85)
-        if not suc[0]:
-            return False, True, suc[1]
+        if not _db_ok(suc):
+            return False, True, suc[1] if isinstance(suc, (list, tuple)) else str(suc)
         if suc[2] == 0:
+            # SELECT INTO made an empty table: drop it, or the next try
+            # would be refused with "already exists"
+            _drop(db, schema, tbl_name)
             return False, True, 'No data was found on that field.'
         if schema != 'harvest':
             r = create_polygons(db, schema, tbl_name, field)
-        if not suc[0]:
-            return False, True, r[1]
-        db.execute_sql(
-            pgsql.SQL("DROP TABLE {schema}.{tbl}").format(
-                schema=pgsql.Identifier(schema),
-                tbl=pgsql.Identifier(f"temp_table{tsk_nr}")))
+            if not _db_ok(r):
+                return False, True, r[1] if isinstance(r, (list, tuple)) else str(r)
         if qtask is not None:
             qtask.setProgress(90)
         db.create_indexes(tbl_name, focus_col, schema, primary_key=False)
@@ -710,4 +724,20 @@ def insert_data(qtask: None, db: DB, data: pd.DataFrame, schema: str, insert_sql
             qtask.setProgress(100)
         return True, schema, tbl_name, focus_col
     except Exception as e:
-        return False, e
+        return False, True, str(e)
+    finally:
+        # also after a failure, so no temp_table<n> is left in the farm
+        _drop(db, schema, f"temp_table{tsk_nr}")
+
+
+def _db_ok(result) -> bool:
+    """execute_sql(return_failure=True) gives [True, ...] on success and a
+    list starting with False, or a text (no connection), otherwise."""
+    return isinstance(result, (list, tuple)) and bool(result) and result[0] is True
+
+
+def _drop(db: DB, schema: str, table: str) -> None:
+    db.execute_sql(
+        pgsql.SQL("DROP TABLE IF EXISTS {schema}.{tbl}").format(
+            schema=pgsql.Identifier(schema), tbl=pgsql.Identifier(table)),
+        disregard_failure=True)

@@ -3,6 +3,7 @@ from qgis.PyQt.QtWidgets import QMessageBox
 from qgis.PyQt.QtCore import QDate
 from ..support_scripts.__init__ import TR
 from ..support_scripts.notifier import report_success, report_warning, report_error
+from ..support_scripts.__init__ import is_placeholder
 
 
 class SaveHarrowing:
@@ -54,7 +55,7 @@ class SaveHarrowing:
         -------
         bool
         """
-        if self.dw.CBHwField.currentText() == self.tr('--- Select field ---'):
+        if is_placeholder(self.dw.CBHwField.currentText()):
             report_warning(self.tr('In order to save the data you must select a field'))
             return False
         if self.dw.DEHarrowing.selectedDate().toString("yyyy-MM-dd") == '2000-01-01':

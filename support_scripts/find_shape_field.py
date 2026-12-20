@@ -208,17 +208,21 @@ class FindShapeField:
             if hasattr(self, 'gdf_crs') and self.gdf_crs is not None:
                 try:
                     crs_obj = pyproj.CRS(self.gdf_crs)
-                    epsg = crs_obj.to_epsg()
+                    # Esri .prj files often only match at a lower confidence
+                    epsg = crs_obj.to_epsg() or crs_obj.to_epsg(min_confidence=20)
                     if epsg is not None:
                         source_srid = int(epsg)
                     else:
-                        # try to parse common 'EPSG:xxxx' string
-                        s = str(self.gdf_crs)
-                        if 'EPSG' in s:
-                            import re
-                            m = re.search(r"(\d{4,6})", s)
-                            if m:
-                                source_srid = int(m.group(1))
+                        # Only a number written as an EPSG code. The first
+                        # 4-6 digit number in an Esri WKT is the "1984" of
+                        # "GCS_WGS_1984" - SRID 1984 does not exist, and the
+                        # field could not be saved (server log, 2026-12-04).
+                        import re
+                        m = re.search(r'EPSG["\',:\s]+(\d{4,6})', str(self.gdf_crs))
+                        if m:
+                            source_srid = int(m.group(1))
+                        elif crs_obj.is_geographic:
+                            source_srid = 4326
                 except Exception:
                     source_srid = 4326
         except Exception:

@@ -43,6 +43,20 @@ except ImportError:  # support_scripts imported as a top-level package (dev scri
     from core.naming import check_text  # noqa: F401,E402
 
 
+def is_placeholder(text: str | None) -> bool:
+    """True for an empty choice or a "-- Select … --" placeholder, in any
+    language and with any number of dashes.
+
+    Comparing against ``self.tr('--- Select field ---')`` breaks whenever
+    the combo box got its text from another translation context (a .ui
+    file, Populate) than the class doing the check: then a French
+    "-- Sélectionner un champ --" or a Portuguese "--- Selecionar cultura
+    ---" got through as a real field or crop name (server log, 2026-10/11).
+    """
+    text = (text or '').strip()
+    return not text or (text.startswith('--') and text.endswith('--'))
+
+
 def isfloat(x: str) -> bool:
     """Checks if the inserted value is of float type
 
