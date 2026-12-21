@@ -2,13 +2,16 @@ from typing import Self
 import os
 from qgis.PyQt.QtCore import QSettings
 from qgis.PyQt.QtWidgets import QMessageBox
+import datetime
 import requests
 import hashlib
 import psycopg2
+from psycopg2 import sql as pgsql
 from ..support_scripts.__init__ import TR, isint
 from ..core import farm_schema
 from ..core.naming import derive_login
 from ..support_scripts.notifier import report_success, report_warning, report_error
+from ..support_scripts.notifier import log as gdf_log
 from .db import DB
 from . import login_guard
 #from ..GeoDataFarm import GeoDataFarm
@@ -186,6 +189,7 @@ class CreateFarm:
                 self.qsettings.setValue(f"geodatafarm/{key}", value)
             self.parent_widget.dock_widget.LFarmName.setText(farmname +
                                                          ' is set\nas your farm')
+        self._complete_half_created_farm()
         self.reset_db_connections()
         # This is important when no connection is active at startup
         self.parent_widget.set_buttons()
@@ -194,6 +198,29 @@ class CreateFarm:
         self.parent_widget.populate.reload_fields()
         self.parent_widget.populate.reload_crops()
         self.CF.done(0)
+
+    def _complete_half_created_farm(self: Self) -> bool:
+        """Add the schemas and tables a farm lacks. "Create farm" makes them
+        only after the server answers; when 3.6.0 gave up waiting (the
+        server was slow), the farm existed without them and every action
+        failed (21 such farms on 2026-12-21). Connecting to such a farm now
+        finishes the job. Returns True when something was added."""
+        rows = self.db.execute_and_return(
+            "SELECT to_regclass('public.fields') IS NOT NULL")
+        if isinstance(rows, (list, tuple)) and rows and rows[0][0]:
+            return False
+        gdf_log.log(f'Farm {self.db.dbname} has no tables yet - creating them')
+        # one statement at a time and quietly: whatever already exists
+        # (a set-up that stopped half way) simply fails and is kept
+        for name in farm_schema.SCHEMAS:
+            self.db.execute_sql(pgsql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(
+                pgsql.Identifier(name)), return_failure=True)
+        self.db.execute_sql(farm_schema.MAKEGRID_2D_SQL, return_failure=True)
+        # last year: room for this and last season's crops (the connect
+        # dialog has no first-year box; "Create farm" defaults to 2025)
+        for sql in farm_schema.table_statements(datetime.date.today().year - 1):
+            self.db.execute_sql(sql, return_failure=True)
+        return True
 
     @staticmethod
     def _derive_login(username_inp: str, password_inp: str, farmname_inp: str,

@@ -33,7 +33,7 @@ changelog=
   - [bug] Adding a crop that already exists gives a warning instead of listing it twice.
   - [bug] Translated "Select field/crop" choices are no longer taken as a field or crop name.
   - [bug] Crop simulation works with imported data sets that have no date column.
-  - [bug] Create farm: no more "Is your computer online?" when the server was only slow; the request now goes over https and waits longer.
+  - [bug] Create farm: no more "Is your computer online?" when the server was only slow; the request now goes over https and waits longer. A farm left without tables that way is completed when you connect to it.
   - Connect and create farm: the name boxes start empty, with hints, and creating a farm reports a wrong e-mail address or a busy server clearly.
   Version 3.6.0 (2026-12-05)
   - [feature] GeoDataFarm Pro is licensed per farm: one activation covers the farm on every computer and on geodatafarm.com.
