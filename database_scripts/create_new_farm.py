@@ -20,6 +20,20 @@ __author__ = 'Axel Horteborn'
 # The web site's farm-creation endpoint (geodatafarm_web apps/farms/compat.py)
 CREATE_FARM_URL = 'https://www.geodatafarm.com/create/'
 
+# Domains that only exist as examples (RFC 2606): nobody reads mail there
+EXAMPLE_DOMAINS = ('example.com', 'example.org', 'example.net')
+
+
+def looks_made_up(email: str) -> bool:
+    """True for an address typed only to get past the box: the dialog's own
+    example and variants of it (your@email.com, your1@email.com), or an
+    example domain. The welcome mail and a forgotten password are sent to
+    this address, so the owner would never get them. The same rule is in
+    geodatafarm_web apps/farms/log_digest.py."""
+    local, _, domain = email.strip().lower().rpartition('@')
+    return (not local or local.startswith('your') or domain in EXAMPLE_DOMAINS
+            or domain.endswith(('.example', '.invalid', '.test')))
+
 
 class CreateFarm:
     def __init__(self: Self, parent_widget, new_farm: bool) -> None:
@@ -84,7 +98,7 @@ class CreateFarm:
             report_warning(self.tr(
                 'The user name can not start with a number'))
             return
-        if email_inp == self.tr('your@email.com'):
+        if looks_made_up(email_inp):
             report_warning(self.tr(
                 'The e-mail must be a real e-mail address'))
             return

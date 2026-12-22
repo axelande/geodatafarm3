@@ -55,6 +55,8 @@ KEEP_TEST_DATA = os.environ.get('GDF_KEEP_TEST_DATA') == '1'
 # the modules before it built - which is why delete_farm() and
 # create_new_farm() sit commented out rather than in the fixture.
 _farm_emptied = False
+# The connection pools of the modules set up so far (see the gdf fixture).
+_open_pools = []
 # Every table the farm login owns, across its schemas and public. Written as a
 # sweep rather than a list because features keep adding tables of their own
 # (journal_fields did), and a list would quietly go stale again.
@@ -100,9 +102,18 @@ def gdf(qgis_iface: "pytest_qgis.qgis_interface.QgisInterface") -> "Iterator[geo
     qgis_iface.actionAddFeature = actionAddFeature
     qgis_iface.actionSaveActiveLayerEdits = actionSaveActiveLayerEdits
     qgis_iface.actionToggleEditing = actionToggleEditing
+    # Each module gets its own GeoDataFarm and connection pool (see above),
+    # and a session fixture is only torn down when the whole run ends - so
+    # every module's pool stayed open until then: ~30 of the server's 100
+    # connections per run, more with two runs at once ("too many clients",
+    # log digest 2026-12-22). The modules run one after another, so when
+    # this one is set up the earlier ones are done with theirs.
+    while _open_pools:
+        _open_pools.pop().close()
     gdf = GeoDataFarm(qgis_iface, True)
     global _farm_emptied
     cf = connect_2_farm(gdf)
+    _open_pools.append(gdf.db)
     if not KEEP_TEST_DATA and not _farm_emptied:
         _farm_emptied = True
         empty_farm(gdf, cf)
@@ -111,7 +122,11 @@ def gdf(qgis_iface: "pytest_qgis.qgis_interface.QgisInterface") -> "Iterator[geo
         # again so it works from what is actually in the farm now rather than
         # from the tables it saw a moment ago.
         connect_2_farm(gdf)
+        _open_pools.append(gdf.db)
     yield gdf
+    # the last module's pools, when the run ends
+    while _open_pools:
+        _open_pools.pop().close()
 
 def create_new_farm(gdf: GeoDataFarm):
     gdf.run()
